@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Avaliador de Imóveis",
-  description: "Laudos de avaliação de imóveis urbanos e rurais pelo Método Evolutivo",
+  description: "Laudos de avaliação de imóveis urbanos pelo Método Evolutivo",
 };
 
 export const viewport: Viewport = {
