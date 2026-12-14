@@ -204,7 +204,7 @@ export const HTML_MANUAL = `
             <tr><td class="fname">Protocolo ITCD</td><td class="fdesc">Número do protocolo do processo de ITCD ao qual essa avaliação se refere. <span class="tag-opt">opcional</span></td></tr>
             <tr><td class="fname">Proprietário</td><td class="fdesc">Nome de quem solicita ou figura no processo. Campo livre.</td></tr>
             <tr><td class="fname">Foto do imóvel</td><td class="fdesc">Imagem enviada pelo avaliador; aparece no detalhe da avaliação e no laudo em PDF. <span class="tag-opt">opcional</span></td></tr>
-            <tr><td class="fname">Categoria do terreno</td><td class="fdesc">Central, perimetral, periférica, Condomínio padrão alto (Vale Verde e das Nações) ou Condomínio padrão médio (Monte Belo e Vale Verde II) — define a faixa de valor do m² do terreno. Nos condomínios não há escolha de padrão: cada categoria tem um valor único de m².</td></tr>
+            <tr><td class="fname">Categoria do terreno</td><td class="fdesc">Central, perimetral, periférica ou Condomínio (padrão alto ou médio) — define a faixa de valor do m² do terreno. Em Condomínio, o campo Padrão passa a ter as opções Alto e Médio, com um valor único de m² para cada uma.</td></tr>
             <tr><td class="fname">Padrão do terreno</td><td class="fdesc">Máxima, média ou mínima dentro da categoria escolhida.</td></tr>
             <tr><td class="fname">Padrão construtivo</td><td class="fdesc">Popular, baixo, normal, alto (residencial), normal/alto (comercial) ou galpão industrial — define o CUB/m².</td></tr>
             <tr><td class="fname">Estado de conservação</td><td class="fdesc">Novo, bom, regular, precisa de reparos ou sem valor. Cada estado tem um fator de depreciação fixo — ver a seção <a href="#construcao-calc" style="color:var(--field); text-decoration: underline;">Cálculo da construção</a>.</td></tr>
@@ -499,7 +499,7 @@ export const HTML_MANUAL = `
           <div class="ic">R$</div>
           <div>
             <h4>Valores-base do terreno (Passos/MG)</h4>
-            <p>Definidos pelo avaliador responsável para as três categorias (central, perimetral, periférica) e três padrões (máxima, média, mínima) de localização do município-sede. Para terrenos em condomínio fechado de Passos há duas categorias com valor único de m²: <strong>Condomínio padrão alto</strong> (Vale Verde e das Nações, R$ 2.455/m²) e <strong>Condomínio padrão médio</strong> (Monte Belo e Vale Verde II, R$ 1.688/m²), médias simples de anúncios levantados em 14/12/2026 (lista com links na tela Parâmetros, aba Terreno).</p>
+            <p>Definidos pelo avaliador responsável para as três categorias (central, perimetral, periférica) e três padrões (máxima, média, mínima) de localização do município-sede. Para terrenos em condomínio fechado de Passos há duas categorias com valor único de m²: <strong>Condomínio alto</strong> (Vale Verde e das Nações, R$ 2.455/m²) e <strong>Condomínio médio</strong> (Monte Belo e Vale Verde II, R$ 1.688/m²), médias simples de anúncios levantados em 14/12/2026 (lista com links na tela Parâmetros, aba Terreno).</p>
           </div>
         </div>
         <div class="source">

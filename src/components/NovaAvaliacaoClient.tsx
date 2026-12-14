@@ -28,8 +28,11 @@ const CATEGORIAS: { valor: CategoriaTerreno; label: string }[] = [
   { valor: "central", label: "Área central" },
   { valor: "perimetral", label: "Área perimetral" },
   { valor: "periferica", label: "Área periférica" },
-  { valor: "condominio_alto", label: "Condomínio padrão alto (Vale Verde, Nações)" },
-  { valor: "condominio_medio", label: "Condomínio padrão médio (Monte Belo, Vale Verde II)" },
+];
+
+const PADROES_CONDOMINIO: { valor: CategoriaTerreno; label: string }[] = [
+  { valor: "condominio_alto", label: "Alto" },
+  { valor: "condominio_medio", label: "Médio" },
 ];
 
 const PADROES_TERRENO: { valor: PadraoTerreno; label: string }[] = [
@@ -322,11 +325,15 @@ export function NovaAvaliacaoClient({
               <div>
                 <label className="label">Categoria</label>
                 <select
-                  value={categoria}
+                  value={ehCondominio(categoria) ? "condominio" : categoria}
                   onChange={(e) => {
-                    const nova = e.target.value as CategoriaTerreno;
-                    setCategoria(nova);
-                    if (ehCondominio(nova)) setPadraoTerreno("media");
+                    const v = e.target.value;
+                    if (v === "condominio") {
+                      setCategoria("condominio_alto");
+                      setPadraoTerreno("media");
+                    } else {
+                      setCategoria(v as CategoriaTerreno);
+                    }
                   }}
                   className="input"
                 >
@@ -335,11 +342,24 @@ export function NovaAvaliacaoClient({
                       {c.label}
                     </option>
                   ))}
+                  <option value="condominio">Condomínio</option>
                 </select>
               </div>
-              {!ehCondominio(categoria) && (
-                <div>
-                  <label className="label">Padrão</label>
+              <div>
+                <label className="label">Padrão</label>
+                {ehCondominio(categoria) ? (
+                  <select
+                    value={categoria}
+                    onChange={(e) => setCategoria(e.target.value as CategoriaTerreno)}
+                    className="input"
+                  >
+                    {PADROES_CONDOMINIO.map((p) => (
+                      <option key={p.valor} value={p.valor}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
                   <select
                     value={padraoTerreno}
                     onChange={(e) => setPadraoTerreno(e.target.value as PadraoTerreno)}
@@ -351,8 +371,8 @@ export function NovaAvaliacaoClient({
                       </option>
                     ))}
                   </select>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
 

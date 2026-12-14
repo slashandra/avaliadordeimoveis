@@ -48,6 +48,11 @@ const FONTES: Record<Aba, string> = {
     "Tabela oficial de fatores de depreciação Ross-Heidecke (fatores diretos, resíduo 0%), com uma linha para cada 1% de idade da vida útil (0 a 100) e estados de conservação de A a I.",
 };
 
+const DESCRICAO_CONDOMINIO: Record<string, string> = {
+  condominio_alto: "Vale Verde e Condomínio das Nações",
+  condominio_medio: "Monte Belo e Vale Verde II",
+};
+
 const FONTE_ROSS_HEIDECKE_URL =
   "https://oficialavaliador.com.br/wp-content/uploads/2022/09/Tabela-de-fatores-de-depreciacao-Ross-Heidecke.pdf";
 
@@ -153,6 +158,11 @@ export function ParametrosClient({
                 <tr key={`${p.categoria}-${p.padrao}`}>
                   <td className="px-4 py-2.5 capitalize">
                     {ROTULO_CATEGORIA_TERRENO[p.categoria] ?? p.categoria}
+                    {DESCRICAO_CONDOMINIO[p.categoria] && (
+                      <span className="ml-2 text-xs normal-case text-ink/50">
+                        {DESCRICAO_CONDOMINIO[p.categoria]}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-2.5 capitalize">{p.padrao}</td>
                   <td className="px-4 py-2.5">{moeda(p.valor_m2)}</td>

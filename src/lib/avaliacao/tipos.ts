@@ -12,8 +12,8 @@ export const ROTULO_CATEGORIA_TERRENO: Record<CategoriaTerreno, string> = {
   central: "Área central",
   perimetral: "Área perimetral",
   periferica: "Área periférica",
-  condominio_alto: "Condomínio padrão alto",
-  condominio_medio: "Condomínio padrão médio",
+  condominio_alto: "Condomínio — alto",
+  condominio_medio: "Condomínio — médio",
 };
 export type PadraoTerreno = "maxima" | "media" | "minima";
 /** Estados da depreciação simplificada (sem idade). */
