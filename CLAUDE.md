@@ -32,8 +32,9 @@ Gera laudo em PDF (uma folha, `src/lib/pdf/laudo.ts`). Tem protocolo de ITCD
 e foto opcional do imóvel. Não tem mais tela de "Clientes" (removida por
 falta de uso) — proprietário é um campo livre na própria avaliação.
 
-Rural ainda não tem cálculo, só cadastro básico como rascunho — metodologia
-a definir com o usuário depois.
+Rural NÃO é avaliado neste app: é feito pelo GEOITCD (relatório Power BI).
+Na tela Nova avaliação, "Imóvel rural" mostra apenas o botão GEOITCD com o
+link. Descrição do app: só imóveis urbanos.
 
 Parâmetros de referência (`/parametros`) ficam **visíveis mas travados** —
 não editáveis pelo avaliador via app, de propósito, pra manter padrão de

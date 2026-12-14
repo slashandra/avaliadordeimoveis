@@ -38,6 +38,6 @@ npm run dev
 
 Todas as tabelas de referência acima são editáveis em `/parametros`, sem precisar alterar código, para acompanhar atualizações do SINDUSCOM ou de mercado.
 
-**Imóvel rural**: cadastro básico disponível (área em hectares + observações), como rascunho — metodologia de cálculo (terra nua + benfeitorias) a definir.
+**Imóvel rural**: avaliado pelo GEOITCD (Power BI). Na tela Nova avaliação, a opção "Imóvel rural" mostra apenas o botão GEOITCD com o link.
 
 **Avaliador de referência do prompt original:** Gustavo de Pádua Andrade Pereira / MASP 669.819-5.

@@ -563,8 +563,8 @@ export const HTML_MANUAL = `
           <p>O sistema calcula só o valor do terreno — a avaliação ainda é salva como concluída, mas sem a parte de construção.</p>
         </details>
         <details class="faq-item">
-          <summary>Avaliação rural já calcula automaticamente?</summary>
-          <p>Ainda não. O cadastro rural (área em hectares e observações) fica salvo como rascunho, aguardando a definição da metodologia de terra nua + benfeitorias.</p>
+          <summary>Como faço a avaliação de imóvel rural?</summary>
+          <p>A avaliação de imóveis rurais é feita pelo <strong>GEOITCD</strong>, e não por este app. Em <strong>Nova avaliação</strong>, clique em <strong>Imóvel rural</strong> e depois no botão <strong>GEOITCD</strong>, que abre o painel em uma nova aba.</p>
         </details>
         <details class="faq-item">
           <summary>A foto do imóvel é obrigatória?</summary>
