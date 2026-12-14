@@ -29,7 +29,7 @@ const DESCRICAO_ESTADOS: Partial<Record<EstadoConservacao, string>> = {
 
 const FONTES: Record<Aba, string> = {
   Cidades:
-    "Índices aplicados sobre os valores-base de Passos/MG conforme critério do avaliador responsável, refletindo o mercado imobiliário de cada município da região.",
+    "Índices aplicados sobre os valores-base de Passos/MG, calculados a partir de PIB municipal 2023, população estimada 2026, empregos formais 2024 e salário médio 2024 (IBGE). Índice = 0,5 + 0,5 × raiz da nota composta em relação a Passos, arredondado de 0,05 em 0,05. Detalhes no Manual do Avaliador.",
   Terreno:
     "Valores-base do m² de terreno para Passos/MG (categoria central/perimetral/periférica × padrão máxima/média/mínima), conforme prompt de avaliação do avaliador responsável.",
   "CUB (construção)":

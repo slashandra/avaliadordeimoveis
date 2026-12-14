@@ -16,6 +16,8 @@ export const HTML_MANUAL = `
       <a class="toc-link" href="#metodo">Método Evolutivo</a>
       <a class="toc-link" href="#terreno-calc">Cálculo do terreno</a>
       <a class="toc-link" href="#construcao-calc">Cálculo da construção</a>
+      <a class="toc-link" href="#iptu">IPTU: regra do maior valor</a>
+      <a class="toc-link" href="#indices">Índice dos municípios</a>
       <a class="toc-link" href="#fontes">Fontes dos índices</a>
       <div class="toc-group">Ajuda</div>
       <a class="toc-link" href="#faq">Perguntas frequentes</a>
@@ -34,6 +36,8 @@ export const HTML_MANUAL = `
         <option value="#metodo">Método Evolutivo</option>
         <option value="#terreno-calc">Cálculo do terreno</option>
         <option value="#construcao-calc">Cálculo da construção</option>
+        <option value="#iptu">IPTU: regra do maior valor</option>
+        <option value="#indices">Índice dos municípios</option>
         <option value="#fontes">Fontes dos índices</option>
         <option value="#faq">Perguntas frequentes</option>
       </select>
@@ -203,7 +207,9 @@ export const HTML_MANUAL = `
             <tr><td class="fname">Categoria do terreno</td><td class="fdesc">Central, perimetral ou periférica — define a faixa de valor do m² do terreno.</td></tr>
             <tr><td class="fname">Padrão do terreno</td><td class="fdesc">Máxima, média ou mínima dentro da categoria escolhida.</td></tr>
             <tr><td class="fname">Padrão construtivo</td><td class="fdesc">Popular, baixo, normal, alto (residencial), normal/alto (comercial) ou galpão industrial — define o CUB/m².</td></tr>
-            <tr><td class="fname">Estado de conservação</td><td class="fdesc">Código de A a I — ver a legenda completa na seção Parâmetros.</td></tr>
+            <tr><td class="fname">Estado de conservação</td><td class="fdesc">Novo, bom, regular, precisa de reparos ou sem valor. Cada estado tem um fator de depreciação fixo — ver a seção <a href="#construcao-calc" style="color:var(--field); text-decoration: underline;">Cálculo da construção</a>.</td></tr>
+            <tr><td class="fname">IPTU do contribuinte</td><td class="fdesc"><strong>Preenchimento obrigatório</strong>: valor venal do terreno e valor venal da construção (R$), copiados do carnê. O anexo do arquivo (PDF ou imagem) é complementar. Ver a seção <a href="#iptu" style="color:var(--field); text-decoration: underline;">IPTU: regra do maior valor</a>.</td></tr>
+            <tr><td class="fname">Avaliar sem IPTU</td><td class="fdesc">Caixa que o analista marca quando o imóvel não possui IPTU. Trava os campos do IPTU e fica <strong>expressa no parecer</strong>.</td></tr>
           </table>
         </div>
       </div>
@@ -219,7 +225,7 @@ export const HTML_MANUAL = `
         <div class="notes">
           <div class="note">
             <div class="label">Laudo em PDF</div>
-            <p>Uma folha só: dados do imóvel, memória de cálculo do terreno e da construção, valor total e a foto (quando houver), assinada pelo avaliador responsável.</p>
+            <p>O parecer sai em <strong>uma folha só</strong>: dados do imóvel, foto (quando houver), memória de cálculo do terreno e da construção, valores do IPTU e qual prevaleceu, fonte do CUB, a <strong>fundamentação da depreciação</strong> (tabela das faixas com a usada em destaque e a justificativa), valor total e assinatura do avaliador responsável. Se a avaliação for feita sem IPTU, o parecer registra isso de forma expressa.</p>
           </div>
           <div class="note">
             <div class="label">Rastreabilidade</div>
@@ -275,7 +281,7 @@ export const HTML_MANUAL = `
           </div>
         </div>
         <div>
-          <p style="color:var(--ink-soft); font-size: 13.5px; margin-bottom: 6px;">Legenda dos estados de conservação (A a I), usados na coluna da tabela Ross-Heidecke:</p>
+          <p style="color:var(--ink-soft); font-size: 13.5px; margin-bottom: 6px;">Legenda das letras da tabela Ross-Heidecke (A a I). Os novos laudos usam cinco estados agrupando essas letras (ver Cálculo da construção); as letras seguem valendo para as avaliações antigas:</p>
           <div class="estado-grid">
             <div class="estado-chip"><div class="code">A</div><div class="desc">Novo</div></div>
             <div class="estado-chip"><div class="code">B</div><div class="desc">Entre novo e regular</div></div>
@@ -295,12 +301,12 @@ export const HTML_MANUAL = `
       <div class="block-head">
         <span class="num">06</span>
         <h2>Como o valor é calculado: Método Evolutivo</h2>
-        <p>O valor final do imóvel urbano é sempre a soma de duas partes calculadas separadamente.</p>
+        <p>O valor final do imóvel urbano é sempre a soma de duas partes calculadas separadamente. Em cada parte, se o contribuinte apresentou o IPTU, vale o maior entre a nossa avaliação e o valor venal do IPTU.</p>
       </div>
       <div class="formula">
         <div class="title">Valor total do imóvel</div>
         <div class="eq">
-          <span class="var">Valor total</span> <span class="op">=</span> <span class="var">Valor do terreno</span> <span class="op">+</span> <span class="var">Valor da construção depreciada</span>
+          <span class="var">Valor total</span> <span class="op">=</span> <span class="var">Valor do terreno</span> <span class="op">+</span> <span class="var">Valor da construção</span>
         </div>
       </div>
     </section>
@@ -321,7 +327,8 @@ export const HTML_MANUAL = `
         O valor-base do m² vem de uma tabela fixa para <strong>Passos/MG</strong>, cruzando categoria
         (central, perimetral ou periférica) com padrão (máxima, média ou mínima). Para os demais
         municípios da região, esse valor é multiplicado por um <strong>índice</strong> — um número entre
-        0 e 1 que representa o quanto o mercado daquela cidade vale em relação a Passos.
+        0 e 1 que representa o quanto o mercado daquela cidade vale em relação a Passos. Como esse
+        índice é calculado está na seção <a href="#indices" style="color:var(--field); text-decoration: underline;">Índice dos municípios</a>.
       </p>
     </section>
 
@@ -334,32 +341,151 @@ export const HTML_MANUAL = `
       <div class="formula">
         <div class="title">Valor da construção</div>
         <div class="eq">
-          (<span class="var">Área construída</span> <span class="op">×</span> <span class="var">CUB/m² do padrão</span>) <span class="op">×</span> <span class="var">Fator de depreciação</span>
+          (<span class="var">Área construída</span> <span class="op">×</span> <span class="var">CUB/m² do padrão</span>) <span class="op">×</span> <span class="var">Fator do estado de conservação</span>
         </div>
       </div>
       <p style="color:var(--ink-soft); font-size: 13.5px; margin: 16px 0;">
-        O fator de depreciação vem da <strong>tabela de Ross-Heidecke</strong>, que cruza duas variáveis:
+        A depreciação considera <strong>apenas o estado de conservação</strong> do imóvel, sem a idade. O analista
+        escolhe um entre cinco estados, e cada um tem um fator fixo, derivado da tabela de Ross-Heidecke:
       </p>
-      <div class="steps">
+      <table class="field-table">
+        <tr><th>Estado</th><th>Letras de Ross-Heidecke</th><th>Fator</th><th>Como foi obtido</th></tr>
+        <tr><td class="fname">Novo</td><td>A (0%)</td><td><strong>1,000</strong></td><td class="fdesc">Imóvel novo, nada a depreciar.</td></tr>
+        <tr><td class="fname">Bom</td><td>B e C</td><td><strong>0,821</strong></td><td class="fdesc">Média simples dos fatores das letras B e C (de novo a regular), nas idades de 0% a 50% da vida útil.</td></tr>
+        <tr><td class="fname">Regular</td><td>D e E</td><td><strong>0,724</strong></td><td class="fdesc">Média simples dos fatores das letras D e E (de regular a reparos simples), nas idades de 0% a 50%.</td></tr>
+        <tr><td class="fname">Precisa de reparos</td><td>F e G</td><td><strong>0,476</strong></td><td class="fdesc">Média simples dos fatores das letras F e G (de reparos simples a importantes), nas idades de 0% a 50%.</td></tr>
+        <tr><td class="fname">Sem valor</td><td>I</td><td><strong>0,000</strong></td><td class="fdesc">Construção sem valor econômico: considera-se apenas o terreno.</td></tr>
+      </table>
+      <div class="steps" style="margin-top:20px;">
         <div class="step">
           <span class="num"></span>
           <div>
-            <h4>Idade em % da vida útil</h4>
-            <p>A idade do imóvel (em anos) dividida pela vida útil esperada do tipo de construção (casa de alvenaria = 65 anos, apartamento = 60 anos, etc.), arredondada para o número inteiro mais próximo (a tabela tem uma linha para cada 1% de 0 a 100).</p>
+            <h4>Por que a média das letras?</h4>
+            <p>Cada estado do app agrupa letras vizinhas da tabela de Ross-Heidecke. O fator é a média simples dos fatores dessas letras, para não depender de uma letra só.</p>
           </div>
         </div>
         <div class="step">
           <span class="num"></span>
           <div>
-            <h4>Estado de conservação (A a I)</h4>
-            <p>Avaliação visual do avaliador sobre o estado físico do imóvel — de "novo" (A) a "sem valor, demolição" (I), sem viabilidade econômica de recuperação. Nesse caso o fator de depreciação é sempre 0.</p>
+            <h4>Por que idades de 0% a 50% da vida útil?</h4>
+            <p>Como a idade do imóvel não entra no cálculo, foi preciso escolher uma faixa de idade para a média. Adotou-se a <strong>primeira metade da vida útil</strong>, que é o caso mais comum nas avaliações. Calculada sobre a vida inteira (0% a 100%), a média deixava os estados "bom" e "regular" muito próximos (0,574 e 0,506).</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num"></span>
+          <div>
+            <h4>Avaliações antigas</h4>
+            <p>As avaliações salvas antes dessa mudança continuam abrindo com o cálculo antigo (Ross-Heidecke cruzando idade e as letras A a I). Nada nelas foi alterado.</p>
           </div>
         </div>
       </div>
       <p style="color:var(--ink-soft); font-size: 13.5px; margin-top:16px;">
-        O cruzamento dessas duas linhas na tabela dá um fator entre 0 e 1, que multiplica o valor bruto
-        da construção — quanto mais velho e mais deteriorado, menor o fator, menor o valor depreciado.
+        O fator multiplica o valor bruto da construção (área × CUB): quanto pior o estado, menor o fator e
+        menor o valor. No parecer em PDF aparecem a tabela das faixas, o estado adotado e a justificativa do fator.
       </p>
+    </section>
+
+    <section class="block" id="iptu">
+      <div class="block-head">
+        <span class="num">06.3</span>
+        <h2>IPTU: regra do maior valor</h2>
+        <p>O contribuinte apresenta o IPTU, que traz o valor venal do terreno e o valor venal da construção. Cada um é comparado com a nossa avaliação.</p>
+      </div>
+      <div class="formula">
+        <div class="title">Valor adotado (terreno e construção, separadamente)</div>
+        <div class="eq">
+          <span class="var">Valor adotado</span> <span class="op">=</span> <span class="var">o maior entre</span> (<span class="var">nossa avaliação</span>, <span class="var">valor venal do IPTU</span>)
+        </div>
+      </div>
+      <div class="steps" style="margin-top:20px;">
+        <div class="step">
+          <span class="num"></span>
+          <div>
+            <h4>Se a nossa avaliação ficar abaixo do IPTU</h4>
+            <p>Vale o valor do IPTU. A tela e o parecer mostram "Valor adotado (IPTU)".</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num"></span>
+          <div>
+            <h4>Se a nossa avaliação ficar acima do IPTU</h4>
+            <p>Vale a nossa avaliação. A tela e o parecer mostram "Valor adotado (avaliação)".</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num"></span>
+          <div>
+            <h4>Terreno e construção são independentes</h4>
+            <p>A comparação é feita em separado. É possível, por exemplo, adotar o IPTU no terreno e a nossa avaliação na construção. O valor total é a soma dos dois valores adotados.</p>
+          </div>
+        </div>
+      </div>
+      <div class="note" style="margin-top: 20px;">
+        <div class="label">Preenchimento obrigatório e "Avaliar sem IPTU"</div>
+        <p>Os valores venais do IPTU são obrigatórios: o app não deixa salvar sem eles. Quando o imóvel não possui IPTU, o analista precisa marcar de forma ativa a caixa <strong>"Avaliar sem IPTU"</strong>. Essa opção fica expressa no parecer final, e só aparece nele se a caixa for marcada. O anexo do arquivo do IPTU (PDF ou imagem) é opcional e fica guardado em área privada: só quem o enviou consegue abri-lo.</p>
+      </div>
+      <div class="note" style="margin-top: 12px;">
+        <div class="label">Atenção</div>
+        <p>Se o estado da construção for "sem valor" (nossa avaliação igual a zero) e o IPTU trouxer valor para a construção, a regra do maior valor faz o IPTU prevalecer.</p>
+      </div>
+    </section>
+
+    <section class="block" id="indices">
+      <div class="block-head">
+        <span class="num">06.4</span>
+        <h2>Índice dos municípios</h2>
+        <p>Como se chegou ao índice aplicado sobre o valor do terreno de Passos em cada cidade da região.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="num"></span>
+          <div>
+            <h4>1. Quatro medidas, comparadas com Passos</h4>
+            <p>Para cada município, dividiu-se cada medida pelo valor de Passos (que fica com 1,00): <strong>PIB municipal de 2023</strong>, <strong>população estimada de 2026</strong>, <strong>empregos formais de 2024</strong> (pessoal ocupado assalariado) e <strong>salário médio mensal de 2024</strong>. Todas são do IBGE (PIB municipal, estimativas de população e Cadastro Central de Empresas). São os dados oficiais mais recentes de cada fonte.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num"></span>
+          <div>
+            <h4>2. Nota composta</h4>
+            <p>As quatro razões foram combinadas por <strong>média geométrica</strong>, com peso igual (25% cada). Passos tem nota 1,00. Vargem Bonita, por ter uma fração pequena do PIB, da população e dos empregos de Passos, tem nota 0,048.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num"></span>
+          <div>
+            <h4>3. Conversão para a escala do app</h4>
+            <p>O índice multiplica direto o valor do terreno, e a nota crua daria valores irreais (Vargem Bonita valeria 5% de Passos). Por isso a nota foi convertida: <strong>índice = 0,5 + 0,5 × raiz quadrada da nota</strong>, arredondado de 0,05 em 0,05. A raiz quadrada aproxima as notas pequenas (o valor do terreno não cai na mesma proporção do tamanho da economia). O 0,5 é um piso: nenhuma cidade fica abaixo dele.</p>
+            <p style="margin-top:6px;">Exemplos: Piumhi, nota 0,424 &rarr; raiz 0,65 &rarr; 0,5 + 0,5 × 0,65 = 0,83 &rarr; <strong>0,85</strong>. Vargem Bonita, nota 0,048 &rarr; raiz 0,22 &rarr; 0,5 + 0,5 × 0,22 = 0,61 &rarr; <strong>0,60</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <table class="field-table" style="margin-top:20px;">
+        <tr><th>Município</th><th>Índice anterior</th><th>Índice atual</th><th>PIB 2023 (R$ milhões)</th><th>População 2026</th><th>Empregos formais 2024</th><th>Salário médio 2024</th><th>Nota</th></tr>
+            <tr><td class="fname">Passos</td><td>1,0</td><td><strong>1,00</strong></td><td>4.080</td><td>117.349</td><td>25.666</td><td>R$ 2.883</td><td>1,000</td></tr>
+            <tr><td class="fname">Piumhi</td><td>0,8</td><td><strong>0,85</strong></td><td>1.569</td><td>38.257</td><td>7.626</td><td>R$ 2.513</td><td>0,424</td></tr>
+            <tr><td class="fname">Carmo do Rio Claro</td><td>0,6</td><td><strong>0,75</strong></td><td>844</td><td>21.545</td><td>2.983</td><td>R$ 2.613</td><td>0,251</td></tr>
+            <tr><td class="fname">Itaú de Minas</td><td>0,7</td><td><strong>0,75</strong></td><td>899</td><td>14.614</td><td>3.585</td><td>R$ 2.831</td><td>0,248</td></tr>
+            <tr><td class="fname">Alpinópolis</td><td>0,7</td><td><strong>0,75</strong></td><td>619</td><td>18.673</td><td>2.517</td><td>R$ 2.640</td><td>0,216</td></tr>
+            <tr><td class="fname">Cássia</td><td>0,8</td><td><strong>0,75</strong></td><td>520</td><td>17.487</td><td>2.499</td><td>R$ 2.869</td><td>0,207</td></tr>
+            <tr><td class="fname">Ibiraci</td><td>0,6</td><td><strong>0,70</strong></td><td>896</td><td>10.753</td><td>1.506</td><td>R$ 3.311</td><td>0,192</td></tr>
+            <tr><td class="fname">São José da Barra</td><td>0,6</td><td><strong>0,70</strong></td><td>911</td><td>8.203</td><td>1.102</td><td>R$ 3.894</td><td>0,173</td></tr>
+            <tr><td class="fname">Capitólio</td><td>0,6</td><td><strong>0,70</strong></td><td>444</td><td>11.111</td><td>2.718</td><td>R$ 2.337</td><td>0,172</td></tr>
+            <tr><td class="fname">São Roque de Minas</td><td>0,6</td><td><strong>0,70</strong></td><td>424</td><td>7.397</td><td>1.385</td><td>R$ 2.798</td><td>0,136</td></tr>
+            <tr><td class="fname">Delfinópolis</td><td>0,6</td><td><strong>0,70</strong></td><td>356</td><td>8.938</td><td>1.327</td><td>R$ 2.651</td><td>0,133</td></tr>
+            <tr><td class="fname">Pimenta</td><td>0,6</td><td><strong>0,70</strong></td><td>314</td><td>8.839</td><td>1.599</td><td>R$ 2.347</td><td>0,131</td></tr>
+            <tr><td class="fname">Conceição da Aparecida</td><td>0,6</td><td><strong>0,70</strong></td><td>326</td><td>10.740</td><td>1.052</td><td>R$ 2.783</td><td>0,130</td></tr>
+            <tr><td class="fname">Pratápolis</td><td>0,6</td><td><strong>0,65</strong></td><td>250</td><td>8.518</td><td>1.395</td><td>R$ 2.568</td><td>0,121</td></tr>
+            <tr><td class="fname">São João Batista do Glória</td><td>0,6</td><td><strong>0,65</strong></td><td>295</td><td>8.003</td><td>1.138</td><td>R$ 2.637</td><td>0,119</td></tr>
+            <tr><td class="fname">Capetinga</td><td>0,6</td><td><strong>0,65</strong></td><td>233</td><td>6.603</td><td>774</td><td>R$ 2.699</td><td>0,098</td></tr>
+            <tr><td class="fname">Claraval</td><td>0,6</td><td><strong>0,65</strong></td><td>262</td><td>4.980</td><td>887</td><td>R$ 2.730</td><td>0,097</td></tr>
+            <tr><td class="fname">Fortaleza de Minas</td><td>0,6</td><td><strong>0,60</strong></td><td>99</td><td>3.422</td><td>399</td><td>R$ 2.767</td><td>0,057</td></tr>
+            <tr><td class="fname">Vargem Bonita</td><td>0,6</td><td><strong>0,60</strong></td><td>92</td><td>2.208</td><td>337</td><td>R$ 2.701</td><td>0,048</td></tr>
+      </table>
+      <div class="note" style="margin-top: 20px;">
+        <div class="label">Limites desta metodologia</div>
+        <p>Os indicadores medem o <strong>tamanho da economia local</strong>, não o preço do terreno: não foram comparados com valores reais de venda. O piso de 0,5, a raiz quadrada e os pesos iguais são escolhas do avaliador responsável, e não regras oficiais. O PIB é de 2023 e a população é estimada para 2026, portanto o cálculo cruza anos diferentes. O salário médio considera só o emprego formal. Os índices ficam travados no sistema, como os demais parâmetros.</p>
+      </div>
     </section>
 
     <section class="block" id="fontes">
@@ -380,14 +506,25 @@ export const HTML_MANUAL = `
           <div class="ic">%</div>
           <div>
             <h4>Índices por município da região</h4>
-            <p>Coeficiente aplicado sobre os valores de Passos/MG para cada cidade vizinha (Cássia, Piumhi, Alpinópolis, Capitólio e outras), também definido pelo avaliador responsável, conforme o mercado local.</p>
+            <p>Coeficiente aplicado sobre os valores de Passos/MG para cada cidade vizinha, calculado a partir de PIB municipal 2023, população estimada 2026, empregos formais 2024 e salário médio 2024 (todos do <strong>IBGE</strong>), conforme descrito na seção <a href="#indices" style="color:var(--field); text-decoration: underline;">Índice dos municípios</a>.</p>
           </div>
         </div>
         <div class="source">
           <div class="ic">CUB</div>
           <div>
             <h4>Custo Unitário Básico (CUB/m²)</h4>
-            <p>SINDUSCOM/MG, novembro de 2023 — calculado conforme a <strong>ABNT NBR 12.721:2006</strong>, com base em novos projetos, memoriais descritivos e critérios de orçamentação atualizados. Um valor por padrão construtivo (popular, baixo, normal, alto, comercial, galpão).</p>
+            <p><strong>SINDUSCON-MG, novembro de 2026</strong> (tabela emitida em 07/12/2026), mão de obra com <strong>encargos sociais onerados</strong>, calculado conforme a <strong>ABNT NBR 12.721:2006</strong>. Cada padrão do app usa a <strong>média simples</strong> dos projetos-padrão da tabela, em R$/m²:</p>
+            <table class="field-table" style="margin-top:10px;">
+              <tr><th>Padrão no app</th><th>Projetos da tabela usados na média</th><th>R$/m²</th></tr>
+              <tr><td class="fname">Residencial Baixo</td><td class="fdesc">R-1 (2.555,98), PP-4 (2.405,27), R-8 (2.265,94) e PIS (1.769,44)</td><td><strong>2.249,16</strong></td></tr>
+              <tr><td class="fname">Residencial Normal</td><td class="fdesc">R-1 (3.136,37), PP-4 (2.962,78), R-8 (2.575,15) e R-16 (2.506,56)</td><td><strong>2.795,22</strong></td></tr>
+              <tr><td class="fname">Residencial Alto</td><td class="fdesc">R-1 (3.914,29), R-8 (3.161,06) e R-16 (3.238,12)</td><td><strong>3.437,82</strong></td></tr>
+              <tr><td class="fname">Sala Comercial Normal</td><td class="fdesc">CSL-8 (2.500,36) e CSL-16 (3.348,12)</td><td><strong>2.924,24</strong></td></tr>
+              <tr><td class="fname">Sala Comercial Alto</td><td class="fdesc">CSL-8 (2.771,76) e CSL-16 (3.709,58)</td><td><strong>3.240,67</strong></td></tr>
+              <tr><td class="fname">Residencial Popular</td><td class="fdesc">RP1Q</td><td><strong>2.675,18</strong></td></tr>
+              <tr><td class="fname">Galpão Industrial</td><td class="fdesc">GI</td><td><strong>1.323,91</strong></td></tr>
+            </table>
+            <p style="margin-top:8px;">Os comerciais usam só os projetos de salas e lojas (CSL), sem os de andares livres (CAL). O PIS entra no padrão baixo porque a tabela do SINDUSCON o lista nessa coluna. O parecer cita essa fonte e os projetos usados na média.</p>
           </div>
         </div>
         <div class="source">
@@ -401,7 +538,7 @@ export const HTML_MANUAL = `
           <div class="ic">RH</div>
           <div>
             <h4>Tabela de Ross-Heidecke</h4>
-            <p>Método clássico de depreciação de imóveis, cruzando idade (% da vida útil, uma linha para cada 1% de 0 a 100) e estado de conservação (A a I) para obter o fator de depreciação aplicado ao valor da construção. Fonte: <a href="https://oficialavaliador.com.br/wp-content/uploads/2022/09/Tabela-de-fatores-de-depreciacao-Ross-Heidecke.pdf" target="_blank" rel="noreferrer" style="color:var(--field); text-decoration: underline;">Tabela de fatores de depreciação Ross-Heidecke (oficialavaliador.com.br)</a>.</p>
+            <p>Método clássico de depreciação de imóveis, cruzando idade (% da vida útil, uma linha para cada 1% de 0 a 100) e estado de conservação (A a I). Os fatores fixos por estado usados hoje (novo, bom, regular, precisa de reparos e sem valor) são médias dessa tabela, conforme a seção Cálculo da construção. Fonte: <a href="https://oficialavaliador.com.br/wp-content/uploads/2022/09/Tabela-de-fatores-de-depreciacao-Ross-Heidecke.pdf" target="_blank" rel="noreferrer" style="color:var(--field); text-decoration: underline;">Tabela de fatores de depreciação Ross-Heidecke (oficialavaliador.com.br)</a>.</p>
           </div>
         </div>
       </div>
@@ -432,6 +569,22 @@ export const HTML_MANUAL = `
         <details class="faq-item">
           <summary>A foto do imóvel é obrigatória?</summary>
           <p>Não. É um campo opcional no formulário de nova avaliação — quando enviada, aparece no detalhe da avaliação e no laudo em PDF.</p>
+        </details>
+        <details class="faq-item">
+          <summary>O imóvel não tem IPTU. Como avalio?</summary>
+          <p>Marque a caixa "Avaliar sem IPTU" no formulário. Ela trava os campos do IPTU, e o parecer final informa expressamente que a avaliação foi feita sem IPTU. Sem marcar a caixa, o app exige os valores venais do terreno e da construção.</p>
+        </details>
+        <details class="faq-item">
+          <summary>E se o IPTU for maior que a nossa avaliação?</summary>
+          <p>Vale o IPTU, separadamente para o terreno e para a construção. Se for menor, vale a nossa avaliação. O parecer mostra os dois valores e qual foi adotado.</p>
+        </details>
+        <details class="faq-item">
+          <summary>A idade do imóvel entra no cálculo?</summary>
+          <p>Não nas avaliações novas: a depreciação usa só o estado de conservação (novo, bom, regular, precisa de reparos ou sem valor). A idade só é usada nas avaliações antigas, que continuam abrindo como antes.</p>
+        </details>
+        <details class="faq-item">
+          <summary>O CUB usado é o onerado ou o desonerado?</summary>
+          <p>O onerado (mão de obra com encargos sociais completos), de novembro de 2026. O CUB desonerado só pode ser usado por empresas de construção civil enquadradas em determinados grupos da CNAE, o que não se aplica à avaliação de um imóvel.</p>
         </details>
         <details class="faq-item">
           <summary>Outro avaliador consegue ver minhas avaliações?</summary>
