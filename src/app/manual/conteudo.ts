@@ -213,6 +213,12 @@ export const HTML_MANUAL = `
           </table>
         </div>
       </div>
+      <div class="notes" style="margin-top:18px;">
+        <div class="note">
+          <div class="label">Imóveis rurais: GEOITCD</div>
+          <p>A avaliação de imóveis rurais <strong>não é feita neste app</strong>, e sim pelo <strong>GEOITCD</strong>. Basta clicar na aba <strong>Imóvel rural</strong> e depois no ícone <strong>GEOITCD</strong>: você será direcionado automaticamente ao painel, que abre em uma nova aba do navegador.</p>
+        </div>
+      </div>
     </section>
 
     <section class="block" id="detalhe">
