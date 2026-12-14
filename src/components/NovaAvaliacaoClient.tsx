@@ -136,6 +136,16 @@ export function NovaAvaliacaoClient({
 
   async function salvar() {
     setErro(null);
+    if (tipo === "urbano") {
+      if (!(Number(iptuTerreno) > 0)) {
+        setErro("Informe o valor venal do terreno constante no IPTU.");
+        return;
+      }
+      if (temConstrucao && !(Number(iptuConstrucao) > 0)) {
+        setErro("Informe o valor venal da construção constante no IPTU.");
+        return;
+      }
+    }
     setSalvando(true);
     const supabase = createClient();
     const {
@@ -393,26 +403,27 @@ export function NovaAvaliacaoClient({
           </div>
 
           <div className="card p-6">
-            <h2 className="mb-1 text-lg">IPTU do contribuinte (opcional)</h2>
+            <h2 className="mb-1 text-lg">IPTU do contribuinte (preenchimento obrigatório)</h2>
             <p className="mb-4 text-sm text-ink/60">
-              Copie do carnê os valores venais. Se a nossa avaliação ficar abaixo do IPTU, vale o
+              Copie do carnê os valores venais (obrigatório); o anexo do arquivo é complementar. Se a nossa avaliação ficar abaixo do IPTU, vale o
               IPTU; se ficar acima, vale a nossa. A regra vale separadamente para o terreno e para
               a construção.
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="label">Valor venal do terreno (R$)</label>
+                <label className="label">Valor venal do terreno (R$) *</label>
                 <input
                   type="number"
                   min="0"
                   step="0.01"
+                  required
                   value={iptuTerreno}
                   onChange={(e) => setIptuTerreno(e.target.value)}
                   className="input"
                 />
               </div>
               <div>
-                <label className="label">Valor venal da construção (R$)</label>
+                <label className="label">Valor venal da construção (R$) *</label>
                 <input
                   type="number"
                   min="0"
@@ -424,7 +435,7 @@ export function NovaAvaliacaoClient({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="label">Anexar o IPTU (PDF ou imagem)</label>
+                <label className="label">Anexar o IPTU (PDF ou imagem, opcional)</label>
                 <input
                   type="file"
                   accept="application/pdf,image/*"
