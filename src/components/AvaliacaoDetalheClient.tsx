@@ -95,6 +95,7 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
             terreno: dados.iptu.valor_venal_terreno,
             construcao: dados.iptu.valor_venal_construcao,
             anexado: Boolean(dados.iptu.anexo_path),
+            semIptu: Boolean(dados.iptu.sem_iptu),
           }
         : undefined,
       resultado,
@@ -219,6 +220,12 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
                   </>
                 )}
               </dl>
+            </div>
+          )}
+
+          {dados.iptu?.sem_iptu && (
+            <div className="card p-4 text-sm text-ink/60">
+              Avaliação realizada <strong>sem IPTU</strong> (opção marcada pelo analista).
             </div>
           )}
 

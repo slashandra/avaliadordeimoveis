@@ -56,6 +56,8 @@ export interface DadosConstrucao {
 
 /** Valores venais do IPTU apresentado pelo contribuinte (R$). Opcional. */
 export interface DadosIptu {
+  /** O analista declarou que o imóvel será avaliado sem IPTU (não há IPTU a apresentar). */
+  sem_iptu?: boolean;
   valor_venal_terreno?: number;
   valor_venal_construcao?: number;
   /** Caminho do arquivo do IPTU no bucket privado `iptu-anexos`. */

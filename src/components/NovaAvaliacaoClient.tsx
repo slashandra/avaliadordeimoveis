@@ -63,6 +63,7 @@ export function NovaAvaliacaoClient({
   const [iptuTerreno, setIptuTerreno] = useState("");
   const [iptuConstrucao, setIptuConstrucao] = useState("");
   const [anexoIptu, setAnexoIptu] = useState<File | null>(null);
+  const [semIptu, setSemIptu] = useState(false);
 
   const [areaTerreno, setAreaTerreno] = useState("");
   const [categoria, setCategoria] = useState<CategoriaTerreno>("central");
@@ -82,6 +83,7 @@ export function NovaAvaliacaoClient({
   const cidade = cidades.find((c) => c.id === cidadeId);
 
   function montarIptu(anexo?: { path: string; nome: string }) {
+    if (semIptu) return { sem_iptu: true };
     const t = Number(iptuTerreno.replace(",", "."));
     const c = Number(iptuConstrucao.replace(",", "."));
     const iptu = {
@@ -128,6 +130,7 @@ export function NovaAvaliacaoClient({
     estadoConservacao,
     iptuTerreno,
     iptuConstrucao,
+    semIptu,
     parametrosTerreno,
     padroesConstrutivos,
     tiposConstrucao,
@@ -136,7 +139,7 @@ export function NovaAvaliacaoClient({
 
   async function salvar() {
     setErro(null);
-    if (tipo === "urbano") {
+    if (tipo === "urbano" && !semIptu) {
       if (!(Number(iptuTerreno) > 0)) {
         setErro("Informe o valor venal do terreno constante no IPTU.");
         return;
@@ -175,7 +178,7 @@ export function NovaAvaliacaoClient({
     }
 
     let anexo: { path: string; nome: string } | undefined;
-    if (anexoIptu && tipo === "urbano") {
+    if (anexoIptu && tipo === "urbano" && !semIptu) {
       const extensao = anexoIptu.name.split(".").pop();
       const caminho = `${user.id}/${crypto.randomUUID()}.${extensao}`;
       const { error: erroAnexo } = await supabase.storage
@@ -409,6 +412,18 @@ export function NovaAvaliacaoClient({
               IPTU; se ficar acima, vale a nossa. A regra vale separadamente para o terreno e para
               a construção.
             </p>
+            <label className="mb-4 flex items-start gap-2 rounded-lg bg-ink/5 p-3 text-sm">
+              <input
+                type="checkbox"
+                checked={semIptu}
+                onChange={(e) => setSemIptu(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>
+                <strong>Avaliar sem IPTU</strong> — o imóvel não possui IPTU a apresentar. Esta
+                opção ficará expressa no parecer.
+              </span>
+            </label>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="label">Valor venal do terreno (R$) *</label>
@@ -416,7 +431,8 @@ export function NovaAvaliacaoClient({
                   type="number"
                   min="0"
                   step="0.01"
-                  required
+                  required={!semIptu}
+                  disabled={semIptu}
                   value={iptuTerreno}
                   onChange={(e) => setIptuTerreno(e.target.value)}
                   className="input"
@@ -429,7 +445,7 @@ export function NovaAvaliacaoClient({
                   min="0"
                   step="0.01"
                   value={iptuConstrucao}
-                  disabled={!temConstrucao}
+                  disabled={!temConstrucao || semIptu}
                   onChange={(e) => setIptuConstrucao(e.target.value)}
                   className="input disabled:opacity-50"
                 />
@@ -439,6 +455,7 @@ export function NovaAvaliacaoClient({
                 <input
                   type="file"
                   accept="application/pdf,image/*"
+                  disabled={semIptu}
                   onChange={(e) => setAnexoIptu(e.target.files?.[0] ?? null)}
                   className="input"
                 />

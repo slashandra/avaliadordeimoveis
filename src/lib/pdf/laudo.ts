@@ -51,7 +51,7 @@ export interface DadosLaudo {
     idade_anos?: number;
     estado_conservacao: string;
   } | null;
-  iptu?: { terreno?: number; construcao?: number; anexado: boolean };
+  iptu?: { terreno?: number; construcao?: number; anexado: boolean; semIptu?: boolean };
   resultado: ResultadoAvaliacaoUrbana;
 }
 
@@ -217,6 +217,9 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
     );
   } else {
     p.linha("Valor do terreno", moeda(dados.resultado.valor_terreno), true);
+    if (dados.iptu?.semIptu) {
+      p.linha("IPTU", "Avaliação realizada sem IPTU");
+    }
   }
 
   // ── 2. Construção ───────────────────────────────────────────
@@ -328,7 +331,9 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
       (dados.resultado.iptu_valor_terreno != null || dados.resultado.iptu_valor_construcao != null
         ? " Foi apresentado o IPTU do imóvel: para o terreno e para a construção, separadamente, adotou-se o maior valor entre a avaliação e o valor venal constante no IPTU" +
           (dados.iptu?.anexado ? ", cuja cópia está anexada ao processo." : ".")
-        : ""),
+        : dados.iptu?.semIptu
+          ? " A presente avaliação foi realizada SEM IPTU, por opção expressa do analista, por não haver IPTU a apresentar do imóvel; os valores são exclusivamente os da avaliação."
+          : ""),
     6.6,
     CINZA
   );
