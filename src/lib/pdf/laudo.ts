@@ -50,6 +50,7 @@ export interface DadosLaudo {
     idade_anos?: number;
     estado_conservacao: string;
   } | null;
+  iptu?: { terreno?: number; construcao?: number; anexado: boolean };
   resultado: ResultadoAvaliacaoUrbana;
 }
 
@@ -200,7 +201,18 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
     "Valor-base do m² × índice do município",
     `${moeda(dados.resultado.valor_m2_terreno_base)} × ${dados.resultado.indice_cidade}`
   );
-  p.linha("Valor do terreno", moeda(dados.resultado.valor_terreno), true);
+  const iptuT = dados.resultado.iptu_valor_terreno;
+  if (iptuT != null) {
+    p.linha("Valor do terreno (avaliação)", moeda(dados.resultado.valor_terreno));
+    p.linha("Valor venal do terreno no IPTU", moeda(iptuT));
+    p.linha(
+      `Valor adotado (${dados.resultado.origem_terreno === "iptu" ? "IPTU" : "avaliação"})`,
+      moeda(dados.resultado.valor_terreno_adotado ?? dados.resultado.valor_terreno),
+      true
+    );
+  } else {
+    p.linha("Valor do terreno", moeda(dados.resultado.valor_terreno), true);
+  }
 
   // ── 2. Construção ───────────────────────────────────────────
   if (dados.construcao) {
@@ -224,9 +236,21 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
       );
       p.linha("Fator de depreciação (Ross-Heidecke)", fator(dados.resultado.fator_depreciacao, 4));
     }
-    p.linha("Valor depreciado da construção", moeda(dados.resultado.valor_construcao_depreciado), true);
+    const iptuC = dados.resultado.iptu_valor_construcao;
+    if (iptuC != null) {
+      p.linha("Valor depreciado da construção (avaliação)", moeda(dados.resultado.valor_construcao_depreciado));
+      p.linha("Valor venal da construção no IPTU", moeda(iptuC));
+      p.linha(
+        `Valor adotado (${dados.resultado.origem_construcao === "iptu" ? "IPTU" : "avaliação"})`,
+        moeda(dados.resultado.valor_construcao_adotada ?? dados.resultado.valor_construcao_depreciado),
+        true
+      );
+    } else {
+      p.linha("Valor depreciado da construção", moeda(dados.resultado.valor_construcao_depreciado), true);
+    }
 
     // ── 3. Fundamentação da depreciação ───────────────────────
+    p.garantir(ehEstadoSimples(estado) ? 78 : 30); // mantém título, texto e tabela juntos
     p.secao("03", "Fundamentação da depreciação");
     if (ehEstadoSimples(estado)) {
       p.paragrafo(
@@ -275,7 +299,11 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
       " conforme o estado de conservação" +
       (dados.construcao && ehEstadoSimples(dados.construcao.estado_conservacao)
         ? ", com fatores derivados da tabela de Ross-Heidecke."
-        : ", pela tabela de Ross-Heidecke."),
+        : ", pela tabela de Ross-Heidecke.") +
+      (dados.resultado.iptu_valor_terreno != null || dados.resultado.iptu_valor_construcao != null
+        ? " Foi apresentado o IPTU do imóvel: para o terreno e para a construção, separadamente, adotou-se o maior valor entre a avaliação e o valor venal constante no IPTU" +
+          (dados.iptu?.anexado ? ", cuja cópia está anexada ao processo." : ".")
+        : ""),
     7.2,
     CINZA
   );

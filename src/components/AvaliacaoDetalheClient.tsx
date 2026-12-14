@@ -53,6 +53,19 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
     router.refresh();
   }
 
+  async function abrirIptu() {
+    if (!dados.iptu?.anexo_path) return;
+    const supabase = createClient();
+    const { data, error } = await supabase.storage
+      .from("iptu-anexos")
+      .createSignedUrl(dados.iptu.anexo_path, 300);
+    if (error || !data) {
+      alert("Não foi possível abrir o arquivo do IPTU.");
+      return;
+    }
+    window.open(data.signedUrl, "_blank");
+  }
+
   async function baixarPdf() {
     const padrao = padroesConstrutivos.find((p) => p.id === dados.construcao?.padrao_construtivo_id);
     const tipo = tiposConstrucao.find((t) => t.id === dados.construcao?.tipo_construcao_id);
@@ -77,6 +90,13 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
             estado_conservacao: dados.construcao.estado_conservacao,
           }
         : null,
+      iptu: dados.iptu
+        ? {
+            terreno: dados.iptu.valor_venal_terreno,
+            construcao: dados.iptu.valor_venal_construcao,
+            anexado: Boolean(dados.iptu.anexo_path),
+          }
+        : undefined,
       resultado,
     });
 
@@ -143,8 +163,18 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
               <dd>
                 {moeda(resultado.valor_m2_terreno_base)} × {resultado.indice_cidade}
               </dd>
-              <dt className="text-ink/50">Valor do terreno</dt>
+              <dt className="text-ink/50">Valor do terreno (avaliação)</dt>
               <dd className="font-medium text-field">{moeda(resultado.valor_terreno)}</dd>
+              {resultado.iptu_valor_terreno != null && (
+                <>
+                  <dt className="text-ink/50">Valor venal no IPTU</dt>
+                  <dd>{moeda(resultado.iptu_valor_terreno)}</dd>
+                  <dt className="text-ink/50">Valor adotado</dt>
+                  <dd className="font-medium text-field">
+                    {moeda(resultado.valor_terreno_adotado)} ({rotuloOrigem(resultado.origem_terreno)})
+                  </dd>
+                </>
+              )}
             </dl>
           </div>
 
@@ -174,11 +204,30 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
                 )}
                 <dt className="text-ink/50">Fator de depreciação</dt>
                 <dd>{Number(resultado.fator_depreciacao).toFixed(4)}</dd>
-                <dt className="text-ink/50">Valor depreciado</dt>
+                <dt className="text-ink/50">Valor depreciado (avaliação)</dt>
                 <dd className="font-medium text-field">
                   {moeda(resultado.valor_construcao_depreciado)}
                 </dd>
+                {resultado.iptu_valor_construcao != null && (
+                  <>
+                    <dt className="text-ink/50">Valor venal no IPTU</dt>
+                    <dd>{moeda(resultado.iptu_valor_construcao)}</dd>
+                    <dt className="text-ink/50">Valor adotado</dt>
+                    <dd className="font-medium text-field">
+                      {moeda(resultado.valor_construcao_adotada)} ({rotuloOrigem(resultado.origem_construcao)})
+                    </dd>
+                  </>
+                )}
               </dl>
+            </div>
+          )}
+
+          {dados.iptu?.anexo_path && (
+            <div className="card flex items-center justify-between p-4 text-sm">
+              <span className="text-ink/60">IPTU anexado: {dados.iptu.anexo_nome ?? "arquivo"}</span>
+              <button onClick={abrirIptu} className="font-medium text-field hover:underline">
+                Abrir arquivo
+              </button>
             </div>
           )}
 
@@ -208,4 +257,8 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
 
 function rotuloEstado(codigo: string): string {
   return ehEstadoSimples(codigo) ? ROTULO_ESTADO_SIMPLES[codigo] : codigo;
+}
+
+function rotuloOrigem(origem?: string): string {
+  return origem === "iptu" ? "prevaleceu o IPTU" : "prevaleceu a nossa avaliação";
 }

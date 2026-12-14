@@ -60,6 +60,9 @@ export function NovaAvaliacaoClient({
   const [cidadeId, setCidadeId] = useState(cidades[0]?.id ?? "");
   const [endereco, setEndereco] = useState("");
   const [foto, setFoto] = useState<File | null>(null);
+  const [iptuTerreno, setIptuTerreno] = useState("");
+  const [iptuConstrucao, setIptuConstrucao] = useState("");
+  const [anexoIptu, setAnexoIptu] = useState<File | null>(null);
 
   const [areaTerreno, setAreaTerreno] = useState("");
   const [categoria, setCategoria] = useState<CategoriaTerreno>("central");
@@ -78,6 +81,17 @@ export function NovaAvaliacaoClient({
 
   const cidade = cidades.find((c) => c.id === cidadeId);
 
+  function montarIptu(anexo?: { path: string; nome: string }) {
+    const t = Number(iptuTerreno.replace(",", "."));
+    const c = Number(iptuConstrucao.replace(",", "."));
+    const iptu = {
+      ...(iptuTerreno && t > 0 ? { valor_venal_terreno: t } : {}),
+      ...(temConstrucao && iptuConstrucao && c > 0 ? { valor_venal_construcao: c } : {}),
+      ...(anexo ? { anexo_path: anexo.path, anexo_nome: anexo.nome } : {}),
+    };
+    return Object.keys(iptu).length ? iptu : undefined;
+  }
+
   const resultado = useMemo(() => {
     if (tipo !== "urbano" || !cidade || !areaTerreno) return null;
     try {
@@ -91,6 +105,7 @@ export function NovaAvaliacaoClient({
                 estado_conservacao: estadoConservacao,
               }
             : null,
+          iptu: montarIptu(),
         },
         cidade,
         parametrosTerreno,
@@ -111,6 +126,8 @@ export function NovaAvaliacaoClient({
     areaConstrucao,
     padraoConstrutivoId,
     estadoConservacao,
+    iptuTerreno,
+    iptuConstrucao,
     parametrosTerreno,
     padroesConstrutivos,
     tiposConstrucao,
@@ -147,6 +164,21 @@ export function NovaAvaliacaoClient({
       fotoUrl = urlPublica.publicUrl;
     }
 
+    let anexo: { path: string; nome: string } | undefined;
+    if (anexoIptu && tipo === "urbano") {
+      const extensao = anexoIptu.name.split(".").pop();
+      const caminho = `${user.id}/${crypto.randomUUID()}.${extensao}`;
+      const { error: erroAnexo } = await supabase.storage
+        .from("iptu-anexos")
+        .upload(caminho, anexoIptu);
+      if (erroAnexo) {
+        setSalvando(false);
+        setErro("Não foi possível enviar o arquivo do IPTU. Tente novamente.");
+        return;
+      }
+      anexo = { path: caminho, nome: anexoIptu.name };
+    }
+
     const dados =
       tipo === "urbano"
         ? {
@@ -158,6 +190,7 @@ export function NovaAvaliacaoClient({
                   estado_conservacao: estadoConservacao,
                 }
               : null,
+            iptu: montarIptu(anexo),
           }
         : { area_m2: Number(areaRural || 0), observacoes: observacoesRural };
 
@@ -359,15 +392,60 @@ export function NovaAvaliacaoClient({
             )}
           </div>
 
+          <div className="card p-6">
+            <h2 className="mb-1 text-lg">IPTU do contribuinte (opcional)</h2>
+            <p className="mb-4 text-sm text-ink/60">
+              Copie do carnê os valores venais. Se a nossa avaliação ficar abaixo do IPTU, vale o
+              IPTU; se ficar acima, vale a nossa. A regra vale separadamente para o terreno e para
+              a construção.
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label">Valor venal do terreno (R$)</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={iptuTerreno}
+                  onChange={(e) => setIptuTerreno(e.target.value)}
+                  className="input"
+                />
+              </div>
+              <div>
+                <label className="label">Valor venal da construção (R$)</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={iptuConstrucao}
+                  disabled={!temConstrucao}
+                  onChange={(e) => setIptuConstrucao(e.target.value)}
+                  className="input disabled:opacity-50"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="label">Anexar o IPTU (PDF ou imagem)</label>
+                <input
+                  type="file"
+                  accept="application/pdf,image/*"
+                  onChange={(e) => setAnexoIptu(e.target.files?.[0] ?? null)}
+                  className="input"
+                />
+              </div>
+            </div>
+          </div>
+
           {resultado && (
             <div className="card border-field/20 bg-field/5 p-6">
               <p className="eyebrow mb-2">Prévia do cálculo</p>
               <div className="grid grid-cols-2 gap-y-1 text-sm text-ink/70 sm:grid-cols-4">
-                <p>Terreno</p>
-                <p className="font-medium text-ink">{moeda(resultado.valor_terreno)}</p>
-                <p>Construção (depreciada)</p>
+                <p>Terreno {resultado.origem_terreno === "iptu" ? "(IPTU)" : "(avaliação)"}</p>
                 <p className="font-medium text-ink">
-                  {moeda(resultado.valor_construcao_depreciado)}
+                  {moeda(resultado.valor_terreno_adotado ?? resultado.valor_terreno)}
+                </p>
+                <p>Construção {resultado.origem_construcao === "iptu" ? "(IPTU)" : "(avaliação)"}</p>
+                <p className="font-medium text-ink">
+                  {moeda(resultado.valor_construcao_adotada ?? resultado.valor_construcao_depreciado)}
                 </p>
               </div>
               <p className="mt-4 text-2xl font-medium text-field">{moeda(resultado.valor_total)}</p>

@@ -3,6 +3,7 @@ import type {
   DadosAvaliacaoUrbana,
   EstadoConservacao,
   FatorRossHeidecke,
+  OrigemValor,
   PadraoConstrutivo,
   ParametroTerreno,
   ResultadoAvaliacaoUrbana,
@@ -81,8 +82,18 @@ export function calcularAvaliacaoUrbana({
   );
   const valorTerreno = dados.terreno.area_m2 * valorM2TerrenoBase * cidade.indice;
 
+  const iptuTerreno = dados.iptu?.valor_venal_terreno ?? null;
+  const iptuConstrucao = dados.iptu?.valor_venal_construcao ?? null;
+  const terrenoAdotado = adotarMaior(valorTerreno, iptuTerreno);
+
   if (!dados.construcao) {
     return {
+      iptu_valor_terreno: iptuTerreno,
+      iptu_valor_construcao: null,
+      valor_terreno_adotado: arred2(terrenoAdotado.valor),
+      valor_construcao_adotada: 0,
+      origem_terreno: terrenoAdotado.origem,
+      origem_construcao: "avaliacao",
       valor_terreno: arred2(valorTerreno),
       valor_m2_terreno_base: valorM2TerrenoBase,
       indice_cidade: cidade.indice,
@@ -91,7 +102,7 @@ export function calcularAvaliacaoUrbana({
       idade_pct_arredondada: 0,
       fator_depreciacao: 0,
       valor_construcao_depreciado: 0,
-      valor_total: arred2(valorTerreno),
+      valor_total: arred2(terrenoAdotado.valor),
     };
   }
 
@@ -129,9 +140,16 @@ export function calcularAvaliacaoUrbana({
   }
 
   const valorConstrucaoDepreciado = valorConstrucaoBruto * fatorDepreciacao;
-  const valorTotal = valorTerreno + valorConstrucaoDepreciado;
+  const construcaoAdotada = adotarMaior(valorConstrucaoDepreciado, iptuConstrucao);
+  const valorTotal = terrenoAdotado.valor + construcaoAdotada.valor;
 
   return {
+    iptu_valor_terreno: iptuTerreno,
+    iptu_valor_construcao: iptuConstrucao,
+    valor_terreno_adotado: arred2(terrenoAdotado.valor),
+    valor_construcao_adotada: arred2(construcaoAdotada.valor),
+    origem_terreno: terrenoAdotado.origem,
+    origem_construcao: construcaoAdotada.origem,
     valor_terreno: arred2(valorTerreno),
     valor_m2_terreno_base: valorM2TerrenoBase,
     indice_cidade: cidade.indice,
@@ -142,6 +160,19 @@ export function calcularAvaliacaoUrbana({
     valor_construcao_depreciado: arred2(valorConstrucaoDepreciado),
     valor_total: arred2(valorTotal),
   };
+}
+
+/**
+ * Regra do IPTU: se a nossa avaliação ficar abaixo do valor venal do IPTU,
+ * vale o IPTU; se ficar acima, vale a nossa. Aplicada separadamente ao
+ * terreno e à construção.
+ */
+export function adotarMaior(
+  nossa: number,
+  iptu: number | null | undefined
+): { valor: number; origem: OrigemValor } {
+  if (iptu != null && iptu > nossa) return { valor: iptu, origem: "iptu" };
+  return { valor: nossa, origem: "avaliacao" };
 }
 
 function arred2(n: number): number {

@@ -54,10 +54,22 @@ export interface DadosConstrucao {
   estado_conservacao: EstadoConservacao;
 }
 
+/** Valores venais do IPTU apresentado pelo contribuinte (R$). Opcional. */
+export interface DadosIptu {
+  valor_venal_terreno?: number;
+  valor_venal_construcao?: number;
+  /** Caminho do arquivo do IPTU no bucket privado `iptu-anexos`. */
+  anexo_path?: string;
+  anexo_nome?: string;
+}
+
 export interface DadosAvaliacaoUrbana {
   terreno: DadosTerreno;
   construcao: DadosConstrucao | null;
+  iptu?: DadosIptu;
 }
+
+export type OrigemValor = "avaliacao" | "iptu";
 
 export interface ResultadoAvaliacaoUrbana {
   valor_terreno: number;
@@ -69,4 +81,12 @@ export interface ResultadoAvaliacaoUrbana {
   fator_depreciacao: number;
   valor_construcao_depreciado: number;
   valor_total: number;
+  /** Valor do IPTU informado (se houver). */
+  iptu_valor_terreno?: number | null;
+  iptu_valor_construcao?: number | null;
+  /** Maior entre a nossa avaliação e o IPTU, separadamente para terreno e construção. */
+  valor_terreno_adotado?: number;
+  valor_construcao_adotada?: number;
+  origem_terreno?: OrigemValor;
+  origem_construcao?: OrigemValor;
 }
