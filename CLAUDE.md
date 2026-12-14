@@ -32,6 +32,11 @@ Gera laudo em PDF (uma folha, `src/lib/pdf/laudo.ts`). Tem protocolo de ITCD
 e foto opcional do imóvel. Não tem mais tela de "Clientes" (removida por
 falta de uso) — proprietário é um campo livre na própria avaliação.
 
+Valores-base do terreno (central/perimetral/periférica × máxima/média/mínima)
+vêm da pesquisa de mercado de dez/2026 (migration `0009`, lista com links em
+`src/lib/avaliacao/referencias-terrenos.ts`, exibida em Parâmetros → Terreno):
+máxima = maior R$/m², média = média simples, mínima = menor R$/m² de cada área.
+
 Rural NÃO é avaliado neste app: é feito pelo GEOITCD (relatório Power BI).
 Na tela Nova avaliação, "Imóvel rural" mostra apenas o botão GEOITCD com o
 link. Descrição do app: só imóveis urbanos.

@@ -17,6 +17,13 @@ import {
   mediaPorM2,
   type ReferenciaCondominio,
 } from "@/lib/avaliacao/referencias-condominios";
+import {
+  DATA_LEVANTAMENTO_TERRENOS,
+  REFERENCIAS_TERRENO_CENTRAL,
+  REFERENCIAS_TERRENO_PERIFERICA,
+  REFERENCIAS_TERRENO_PERIMETRAL,
+  type ReferenciaTerreno,
+} from "@/lib/avaliacao/referencias-terrenos";
 
 const ABAS = ["Cidades", "Terreno", "CUB (construção)", "Vida útil", "Ross-Heidecke"] as const;
 type Aba = (typeof ABAS)[number];
@@ -39,7 +46,7 @@ const FONTES: Record<Aba, string> = {
   Cidades:
     "Índices aplicados sobre os valores-base de Passos/MG, calculados a partir de PIB municipal 2023, população estimada 2026, empregos formais 2025 (RAIS/MTE) e salário médio 2024 (IBGE). Índice = 0,5 + 0,5 × raiz da nota composta em relação a Passos, arredondado de 0,05 em 0,05. Detalhes no Manual do Avaliador.",
   Terreno:
-    "Valores-base do m² de terreno para Passos/MG (categoria central/perimetral/periférica × padrão máxima/média/mínima), conforme prompt de avaliação do avaliador responsável. Condomínio padrão alto e médio: média simples do R$/m² de anúncios levantados em 14/12/2026 (lista com links logo abaixo da tabela).",
+    "Valores-base do m² de terreno para Passos/MG: pesquisa de mercado de dezembro/2026 em classificados e imobiliárias (36 anúncios de terrenos fora de condomínio). Em cada área (central, perimetral, periférica): máxima = maior R$/m² encontrado, média = média simples do R$/m², mínima = menor R$/m². Lista com links logo abaixo da tabela. Condomínio padrão alto e médio: média simples do R$/m² de anúncios levantados em 14/12/2026 (lista com links logo abaixo da tabela).",
   "CUB (construção)":
     "Custo Unitário Básico (CUB/m²) por padrão construtivo, extraído do SINDUSCON-MG de novembro de 2026 (mão de obra com encargos sociais onerados), calculado conforme a ABNT NBR 12.721:2006. Cada padrão usa a média simples dos projetos-padrão da tabela (ex.: Residencial Normal = R-1, PP-4, R-8 e R-16).",
   "Vida útil":
@@ -171,6 +178,18 @@ export function ParametrosClient({
             </tbody>
           </table>
           <div className="space-y-8 border-t border-ink/10 p-4">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-ink/60">
+              Pesquisa de mercado — terrenos fora de condomínio ({DATA_LEVANTAMENTO_TERRENOS})
+            </h3>
+            <TabelaReferencias titulo="Área central" refs={REFERENCIAS_TERRENO_CENTRAL} rotulo="Bairro / local" faixa />
+            <TabelaReferencias titulo="Área perimetral" refs={REFERENCIAS_TERRENO_PERIMETRAL} rotulo="Bairro / local" faixa />
+            <TabelaReferencias titulo="Área periférica" refs={REFERENCIAS_TERRENO_PERIFERICA} rotulo="Bairro / local" faixa />
+            <p className="text-xs text-ink/50">
+              São preços pedidos (oferta), não de venda fechada. Valores-base adotados, arredondados para o real:
+              máxima = maior R$/m², média = média simples, mínima = menor R$/m² de cada área. Confirme sempre preço e
+              disponibilidade na imobiliária.
+            </p>
+            <h3 className="pt-4 text-sm font-semibold uppercase tracking-wide text-ink/60">Condomínios fechados</h3>
             <TabelaReferencias
               titulo="Condomínio padrão alto — Vale Verde e das Nações"
               refs={REFERENCIAS_CONDOMINIO_ALTO}
@@ -295,14 +314,25 @@ export function ParametrosClient({
 }
 
 
-function TabelaReferencias({ titulo, refs }: { titulo: string; refs: ReferenciaCondominio[] }) {
+function TabelaReferencias({
+  titulo,
+  refs,
+  rotulo = "Condomínio",
+  faixa = false,
+}: {
+  titulo: string;
+  refs: ReferenciaTerreno[];
+  rotulo?: string;
+  faixa?: boolean;
+}) {
+  const porM2 = refs.map((r) => r.valor / r.area_m2);
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold">{titulo}</h3>
       <table className="w-full text-sm">
         <thead className="text-left text-xs uppercase tracking-wide text-ink/50">
           <tr>
-            <th className="py-2 pr-3">Condomínio</th>
+            <th className="py-2 pr-3">{rotulo}</th>
             <th className="py-2 pr-3">Imobiliária (link)</th>
             <th className="py-2 pr-3">Área</th>
             <th className="py-2 pr-3">Valor pedido</th>
@@ -312,7 +342,10 @@ function TabelaReferencias({ titulo, refs }: { titulo: string; refs: ReferenciaC
         <tbody className="divide-y divide-ink/8">
           {refs.map((r, i) => (
             <tr key={`${r.url}-${i}`}>
-              <td className="py-2 pr-3">{r.condominio}</td>
+              <td className="py-2 pr-3">
+                {r.condominio}
+                {r.obs && <span className="block text-xs text-amber-700">{r.obs}</span>}
+              </td>
               <td className="py-2 pr-3">
                 <a href={r.url} target="_blank" rel="noopener noreferrer" className="underline">
                   {r.imobiliaria}
@@ -329,6 +362,18 @@ function TabelaReferencias({ titulo, refs }: { titulo: string; refs: ReferenciaC
             </td>
             <td className="py-2">{moeda(mediaPorM2(refs))}</td>
           </tr>
+          {faixa && (
+            <>
+              <tr className="font-semibold">
+                <td className="py-2 pr-3" colSpan={4}>Maior R$/m² (máxima)</td>
+                <td className="py-2">{moeda(Math.max(...porM2))}</td>
+              </tr>
+              <tr className="font-semibold">
+                <td className="py-2 pr-3" colSpan={4}>Menor R$/m² (mínima)</td>
+                <td className="py-2">{moeda(Math.min(...porM2))}</td>
+              </tr>
+            </>
+          )}
         </tbody>
       </table>
     </div>

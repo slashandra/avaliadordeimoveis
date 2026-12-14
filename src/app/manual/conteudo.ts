@@ -151,7 +151,7 @@ export const HTML_MANUAL = `
                   <span class="mk-name">Maria de Fátima Souza</span> <span class="mk-badge done">Concluída</span>
                   <div class="mk-sub2">Urbano · Passos · Protocolo 2026.0031412-7</div>
                 </div>
-                <div style="text-align:right"><div class="mk-value">R$ 797.211,43</div><div class="mk-sub2">18/09/2026</div></div>
+                <div style="text-align:right"><div class="mk-value">R$ 897.261,43</div><div class="mk-sub2">18/09/2026</div></div>
               </div>
               <div class="mk-listrow">
                 <div>
@@ -194,7 +194,7 @@ export const HTML_MANUAL = `
             </div>
             <div class="mk-result">
               <div class="mk-label" style="color:var(--field)">Prévia do cálculo</div>
-              <div class="big">R$ 797.211,43</div>
+              <div class="big">R$ 897.261,43</div>
             </div>
           </div>
         </div>
@@ -249,13 +249,13 @@ export const HTML_MANUAL = `
               <table class="mk-table">
                 <tr><th>Terreno</th><th></th></tr>
                 <tr><td>Área</td><td>150 m²</td></tr>
-                <tr><td>Valor-base × índice</td><td>R$ 1.500,00 × 1,0</td></tr>
-                <tr><td>Valor do terreno</td><td style="color:var(--field); font-weight:700;">R$ 225.000,00</td></tr>
+                <tr><td>Valor-base × índice</td><td>R$ 2.167,00 × 1,0</td></tr>
+                <tr><td>Valor do terreno</td><td style="color:var(--field); font-weight:700;">R$ 325.050,00</td></tr>
               </table>
             </div>
             <div class="mk-result">
               <div class="mk-label" style="color:var(--field)">Valor total estimado</div>
-              <div class="big">R$ 797.211,43</div>
+              <div class="big">R$ 897.261,43</div>
             </div>
           </div>
         </div>
@@ -330,7 +330,7 @@ export const HTML_MANUAL = `
         </div>
       </div>
       <p style="color:var(--ink-soft); font-size: 13.5px; margin-top:16px;">
-        O valor-base do m² vem de uma tabela fixa para <strong>Passos/MG</strong>, cruzando categoria
+        O valor-base do m² vem de uma tabela fixa para <strong>Passos/MG</strong>, obtida por pesquisa de mercado (ver <a href="#fontes" style="color:var(--field); text-decoration: underline;">De onde vêm os números</a>), cruzando categoria
         (central, perimetral ou periférica) com padrão (máxima, média ou mínima). Para os demais
         municípios da região, esse valor é multiplicado por um <strong>índice</strong> — um número entre
         0 e 1 que representa o quanto o mercado daquela cidade vale em relação a Passos. Como esse
@@ -505,7 +505,7 @@ export const HTML_MANUAL = `
           <div class="ic">R$</div>
           <div>
             <h4>Valores-base do terreno (Passos/MG)</h4>
-            <p>Definidos pelo avaliador responsável para as três categorias (central, perimetral, periférica) e três padrões (máxima, média, mínima) de localização do município-sede. Para terrenos em condomínio fechado de Passos há duas categorias com valor único de m²: <strong>Condomínio alto</strong> (Vale Verde e das Nações, R$ 2.455/m²) e <strong>Condomínio médio</strong> (Monte Belo e Vale Verde II, R$ 1.688/m²), médias simples de anúncios levantados em 14/12/2026 (lista com links na tela Parâmetros, aba Terreno).</p>
+            <p>Obtidos por <strong>pesquisa de mercado</strong> de terrenos à venda em Passos (classificados e imobiliárias, dezembro/2026), com cada anúncio classificado em área central, perimetral ou periférica. Para cada área calcula-se o R$/m² de cada anúncio (preço ÷ área) e adota-se: <strong>máxima</strong> = maior R$/m² encontrado, <strong>média</strong> = média simples dos R$/m², <strong>mínima</strong> = menor R$/m². Terrenos em condomínio fechado têm categoria própria (<strong>Condomínio alto</strong> e <strong>Condomínio médio</strong>), com valor único igual à média simples do R$/m² dos anúncios de cada grupo. Os valores e a lista de anúncios com links ficam na tela Parâmetros, aba Terreno.</p>
           </div>
         </div>
         <div class="source">
