@@ -80,6 +80,16 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
       cidadeNome: avaliacao.cidades?.nome ?? "—",
       endereco: avaliacao.endereco,
       dataAvaliacao: new Date(avaliacao.created_at).toLocaleDateString("pt-BR"),
+      dataHoraAvaliacao: new Date(avaliacao.created_at)
+        .toLocaleString("pt-BR", {
+          timeZone: "America/Sao_Paulo",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+        .replace(",", " às"),
       fotoBase64,
       terreno: dados.terreno,
       construcao: dados.construcao

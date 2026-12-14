@@ -38,6 +38,7 @@ export interface DadosLaudo {
   cidadeNome: string;
   endereco: string | null;
   dataAvaliacao: string;
+  dataHoraAvaliacao?: string;
   fotoBase64: string | null;
   terreno: {
     area_m2: number;
@@ -322,6 +323,10 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
   doc.setFontSize(6.4);
   const obs = doc.splitTextToSize("Acesso ao APP com login e senha intransferíveis", wAss) as string[];
   doc.text(obs, xAss, yAss);
+  if (dados.dataHoraAvaliacao) {
+    yAss += obs.length * 2.9;
+    doc.text(`Data e hora da avaliação: ${dados.dataHoraAvaliacao}`, xAss, yAss);
+  }
   doc.setDrawColor(VERDE[0], VERDE[1], VERDE[2]);
   doc.setLineWidth(0.6);
   doc.line(xAss - 3, p.y, xAss - 3, p.y + alturaCaixa);
