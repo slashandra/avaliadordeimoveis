@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import PegadasPassos from "@/components/PegadasPassos";
 
 export const metadata: Metadata = {
   title: "Avaliador de Imóveis",
@@ -19,7 +20,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-screen bg-paper text-ink antialiased">{children}</body>
+      <body className="min-h-screen bg-paper text-ink antialiased">
+        {children}
+        <PegadasPassos />
+      </body>
     </html>
   );
 }
