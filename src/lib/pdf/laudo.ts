@@ -7,6 +7,7 @@ import {
   ORDEM_ESTADOS_SIMPLES,
   ROTULO_ESTADO_SIMPLES,
 } from "../avaliacao/depreciacao-simples";
+import { descricaoFonteCub, FONTE_CUB } from "../avaliacao/cub";
 import type { ResultadoAvaliacaoUrbana } from "../avaliacao/tipos";
 
 const moeda = (n: number) =>
@@ -208,6 +209,7 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
     p.linha("Área construída", `${dados.construcao.area_m2.toLocaleString("pt-BR")} m²`);
     p.linha("Padrão construtivo", dados.construcao.padraoNome);
     p.linha("Valor de reprodução (bruto)", moeda(dados.resultado.valor_construcao_bruto));
+    p.paragrafo(`Fonte do custo de reprodução: ${descricaoFonteCub(dados.construcao.padraoNome)}`, 7, CINZA);
 
     if (ehEstadoSimples(estado)) {
       p.linha("Estado de conservação", ROTULO_ESTADO_SIMPLES[estado]);
@@ -269,11 +271,11 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
 
   p.paragrafo(
     "Avaliação elaborada pelo Método Evolutivo: valor do terreno obtido por comparação a valores-padrão " +
-      "de mercado da região e valor da construção obtido pelo Custo Unitário Básico (CUB/m², SINDUSCOM-MG, " +
-      "conforme NBR 12.721:2006), depreciado conforme o estado de conservação " +
+      `de mercado da região e valor da construção obtido pelo Custo Unitário Básico (${FONTE_CUB}), depreciado`+
+      " conforme o estado de conservação" +
       (dados.construcao && ehEstadoSimples(dados.construcao.estado_conservacao)
-        ? "com fatores derivados da tabela de Ross-Heidecke."
-        : "pela tabela de Ross-Heidecke."),
+        ? ", com fatores derivados da tabela de Ross-Heidecke."
+        : ", pela tabela de Ross-Heidecke."),
     7.2,
     CINZA
   );

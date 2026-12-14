@@ -19,7 +19,7 @@ export default async function NovaAvaliacaoPage() {
       <NavHeader />
       <main className="mx-auto max-w-3xl px-6 py-10">
         <h1 className="mb-1 text-3xl">Nova avaliação</h1>
-        <p className="mb-8 text-sm text-ink/60">Método Evolutivo — terreno + construção depreciada</p>
+        <p className="mb-8 text-sm text-ink/60">Método Evolutivo — terreno + construção</p>
 
         <NovaAvaliacaoClient
           cidades={cidades ?? []}

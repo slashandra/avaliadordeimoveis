@@ -33,7 +33,7 @@ const FONTES: Record<Aba, string> = {
   Terreno:
     "Valores-base do m² de terreno para Passos/MG (categoria central/perimetral/periférica × padrão máxima/média/mínima), conforme prompt de avaliação do avaliador responsável.",
   "CUB (construção)":
-    "Custo Unitário Básico (CUB/m²) por padrão construtivo, extraído do SINDUSCOM/MG de novembro de 2023, calculado conforme a ABNT NBR 12.721:2006 (novos projetos, memoriais descritivos e critérios de orçamentação).",
+    "Custo Unitário Básico (CUB/m²) por padrão construtivo, extraído do SINDUSCON-MG de novembro de 2026 (mão de obra com encargos sociais onerados), calculado conforme a ABNT NBR 12.721:2006. Cada padrão usa a média simples dos projetos-padrão da tabela (ex.: Residencial Normal = R-1, PP-4, R-8 e R-16).",
   "Vida útil":
     "Vida útil estimada por tipo de construção, conforme Tabela Bureau of Internal Revenue — referência usada para calcular a idade em % da vida útil de cada imóvel.",
   "Ross-Heidecke":
