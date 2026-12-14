@@ -39,7 +39,6 @@ export interface DadosLaudo {
   endereco: string | null;
   dataAvaliacao: string;
   fotoBase64: string | null;
-  assinaturaBase64?: string | null;
   terreno: {
     area_m2: number;
     categoria: string;
@@ -304,31 +303,28 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
 
   const xAss = M + larguraCaixa + 12;
   const wAss = LARGURA - M - xAss;
-  const yLinha = p.y + 8;
-  if (dados.assinaturaBase64) {
-    try {
-      const props = doc.getImageProperties(dados.assinaturaBase64);
-      const hAss = 11;
-      const wImg = Math.min(wAss, (props.width / props.height) * hAss);
-      doc.addImage(dados.assinaturaBase64, xAss + (wAss - wImg) / 2, yLinha - hAss - 0.3, wImg, hAss);
-    } catch {
-      // formato não suportado — segue sem a assinatura
-    }
-  }
-  doc.setDrawColor(TINTA[0], TINTA[1], TINTA[2]);
-  doc.setLineWidth(0.25);
-  doc.line(xAss, yLinha, xAss + wAss, yLinha);
+  const yTopo = p.y + 4.5;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6.6);
+  p.cor(CINZA);
+  doc.text("ASSINADO DIGITALMENTE POR", xAss, yTopo);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.2);
+  doc.setFontSize(8.6);
   p.cor(TINTA);
   const nomeLinhas = doc.splitTextToSize(dados.avaliadorNome, wAss) as string[];
-  doc.text(nomeLinhas, xAss, yLinha + 4);
-  const yDepois = yLinha + 4 + nomeLinhas.length * 3.4;
+  doc.text(nomeLinhas, xAss, yTopo + 4.2);
+  let yAss = yTopo + 4.2 + nomeLinhas.length * 3.5;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7.2);
   p.cor(CINZA);
-  doc.text(dados.avaliadorMasp ? `MASP ${dados.avaliadorMasp}` : "Avaliador responsável", xAss, yDepois);
-  if (dados.avaliadorMasp) doc.text("Avaliador responsável", xAss, yDepois + 3.3);
+  doc.text(dados.avaliadorMasp ? `MASP ${dados.avaliadorMasp} · Avaliador responsável` : "Avaliador responsável", xAss, yAss);
+  yAss += 3.6;
+  doc.setFontSize(6.4);
+  const obs = doc.splitTextToSize("Acesso ao APP com login e senha intransferíveis", wAss) as string[];
+  doc.text(obs, xAss, yAss);
+  doc.setDrawColor(VERDE[0], VERDE[1], VERDE[2]);
+  doc.setLineWidth(0.6);
+  doc.line(xAss - 3, p.y, xAss - 3, p.y + alturaCaixa);
 
   p.y += alturaCaixa + 5;
 

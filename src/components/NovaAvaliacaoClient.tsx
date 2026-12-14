@@ -66,7 +66,6 @@ export function NovaAvaliacaoClient({
   const [cidadeId, setCidadeId] = useState(cidades[0]?.id ?? "");
   const [endereco, setEndereco] = useState("");
   const [foto, setFoto] = useState<File | null>(null);
-  const [assinatura, setAssinatura] = useState<File | null>(null);
   const [iptuTerreno, setIptuTerreno] = useState("");
   const [iptuConstrucao, setIptuConstrucao] = useState("");
   const [anexoIptu, setAnexoIptu] = useState<File | null>(null);
@@ -184,19 +183,6 @@ export function NovaAvaliacaoClient({
       fotoUrl = urlPublica.publicUrl;
     }
 
-    let assinaturaUrl: string | null = null;
-    if (assinatura) {
-      const extensao = assinatura.name.split(".").pop();
-      const caminho = `${user.id}/assinaturas/${crypto.randomUUID()}.${extensao}`;
-      const { error: erroAss } = await supabase.storage.from("fotos-imoveis").upload(caminho, assinatura);
-      if (erroAss) {
-        setSalvando(false);
-        setErro("Não foi possível enviar a imagem da assinatura. Tente novamente.");
-        return;
-      }
-      assinaturaUrl = supabase.storage.from("fotos-imoveis").getPublicUrl(caminho).data.publicUrl;
-    }
-
     let anexo: { path: string; nome: string } | undefined;
     if (anexoIptu && tipo === "urbano" && !semIptu) {
       const extensao = anexoIptu.name.split(".").pop();
@@ -224,7 +210,6 @@ export function NovaAvaliacaoClient({
                 }
               : null,
             iptu: montarIptu(anexo),
-            assinatura_url: assinaturaUrl,
           }
         : { area_m2: Number(areaRural || 0), observacoes: observacoesRural };
 
@@ -344,18 +329,6 @@ export function NovaAvaliacaoClient({
               onChange={(e) => setFoto(e.target.files?.[0] ?? null)}
               className="input file:mr-3 file:rounded-md file:border-0 file:bg-ink/5 file:px-3 file:py-1.5 file:text-sm file:font-medium"
             />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="label">Imagem da assinatura do avaliador (opcional)</label>
-            <input
-              type="file"
-              accept="image/png,image/jpeg"
-              onChange={(e) => setAssinatura(e.target.files?.[0] ?? null)}
-              className="input file:mr-3 file:rounded-md file:border-0 file:bg-ink/5 file:px-3 file:py-1.5 file:text-sm file:font-medium"
-            />
-            <p className="mt-1 text-xs text-ink/50">
-              Aparece no laudo em PDF, acima da linha de assinatura. De preferência PNG com fundo transparente.
-            </p>
           </div>
         </div>
       </div>
