@@ -240,9 +240,7 @@ export function NovaAvaliacaoClient({
     router.push(`/avaliacoes/${data.id}`);
   }
 
-  return (
-    <div className="flex flex-col gap-8">
-      <div className="card p-6">
+  const abas = (
         <div className="mb-5 grid grid-cols-2 gap-2 rounded-lg bg-ink/5 p-1">
           <button
             onClick={() => setTipo("urbano")}
@@ -261,6 +259,35 @@ export function NovaAvaliacaoClient({
             Imóvel rural
           </button>
         </div>
+  );
+
+  if (tipo === "rural") {
+    return (
+      <div className="flex flex-col gap-8">
+        <div className="card p-6">
+          {abas}
+          <div className="flex justify-center py-8">
+            <a
+              href="https://app.powerbi.com/groups/me/reports/2a2a8088-567b-4344-b697-4b2df36c7e74/fce7867c999220abb2a7?ctid=4c86fd71-d016-4231-a160-57311d68b951&experience=power-bi"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col items-center gap-3 rounded-xl border border-ink/10 bg-white px-10 py-8 shadow-sm transition hover:shadow-md"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-12 w-12 text-field">
+                <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="text-lg font-semibold tracking-wide">GEOITCD</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="card p-6">
+        {abas}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
