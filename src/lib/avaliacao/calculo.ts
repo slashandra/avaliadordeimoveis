@@ -8,6 +8,7 @@ import type {
   ResultadoAvaliacaoUrbana,
   TipoConstrucao,
 } from "./tipos";
+import { FATOR_ESTADO_SIMPLES, ehEstadoSimples } from "./depreciacao-simples";
 
 /**
  * Arredonda a % de vida consumida para o inteiro mais próximo da tabela de
@@ -99,24 +100,33 @@ export function calcularAvaliacaoUrbana({
   );
   if (!padraoConstrutivo) throw new Error("Padrão construtivo não encontrado");
 
-  const tipoConstrucao = tiposConstrucao.find(
-    (t) => t.id === dados.construcao!.tipo_construcao_id
-  );
-  if (!tipoConstrucao) throw new Error("Tipo de construção não encontrado");
-
   const valorConstrucaoBruto = dados.construcao.area_m2 * padraoConstrutivo.valor_m2;
 
-  const idadePctCalculada = calcularIdadePercentual(
-    dados.construcao.idade_anos,
-    tipoConstrucao.vida_util_anos
-  );
-  const idadePctArredondada = arredondarIdadePercentual(idadePctCalculada);
+  let idadePctCalculada = 0;
+  let idadePctArredondada = 0;
+  let fatorDepreciacao: number;
 
-  const fatorDepreciacao = buscarFatorRossHeidecke(
-    fatoresRossHeidecke,
-    idadePctArredondada,
-    dados.construcao.estado_conservacao
-  );
+  if (ehEstadoSimples(dados.construcao.estado_conservacao)) {
+    // Depreciação simplificada: fator fixo por estado de conservação, sem idade.
+    fatorDepreciacao = FATOR_ESTADO_SIMPLES[dados.construcao.estado_conservacao];
+  } else {
+    // Avaliações antigas: Ross-Heidecke por idade (% da vida útil) e letra A–I.
+    const tipoConstrucao = tiposConstrucao.find(
+      (t) => t.id === dados.construcao!.tipo_construcao_id
+    );
+    if (!tipoConstrucao) throw new Error("Tipo de construção não encontrado");
+
+    idadePctCalculada = calcularIdadePercentual(
+      dados.construcao.idade_anos ?? 0,
+      tipoConstrucao.vida_util_anos
+    );
+    idadePctArredondada = arredondarIdadePercentual(idadePctCalculada);
+    fatorDepreciacao = buscarFatorRossHeidecke(
+      fatoresRossHeidecke,
+      idadePctArredondada,
+      dados.construcao.estado_conservacao
+    );
+  }
 
   const valorConstrucaoDepreciado = valorConstrucaoBruto * fatorDepreciacao;
   const valorTotal = valorTerreno + valorConstrucaoDepreciado;

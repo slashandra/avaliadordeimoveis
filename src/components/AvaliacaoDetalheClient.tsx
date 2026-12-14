@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ehEstadoSimples, ROTULO_ESTADO_SIMPLES } from "@/lib/avaliacao/depreciacao-simples";
 import { useRouter } from "next/navigation";
 import { gerarLaudoPdf } from "@/lib/pdf/laudo";
 import { createClient } from "@/lib/supabase/client";
@@ -72,7 +73,7 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
             area_m2: dados.construcao.area_m2,
             padraoNome: padrao?.nome ?? "—",
             tipoNome: tipo?.nome ?? "—",
-            idade_anos: dados.construcao.idade_anos,
+            idade_anos: dados.construcao.idade_anos ?? undefined,
             estado_conservacao: dados.construcao.estado_conservacao,
           }
         : null,
@@ -153,17 +154,25 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
               <dl className="grid grid-cols-2 gap-y-2 text-sm sm:grid-cols-4">
                 <dt className="text-ink/50">Área construída</dt>
                 <dd>{dados.construcao.area_m2} m²</dd>
-                <dt className="text-ink/50">Idade</dt>
-                <dd>{dados.construcao.idade_anos} anos</dd>
+                {dados.construcao.idade_anos != null && (
+                  <>
+                    <dt className="text-ink/50">Idade</dt>
+                    <dd>{dados.construcao.idade_anos} anos</dd>
+                  </>
+                )}
                 <dt className="text-ink/50">Valor bruto</dt>
                 <dd>{moeda(resultado.valor_construcao_bruto)}</dd>
                 <dt className="text-ink/50">Estado de conservação</dt>
-                <dd>{dados.construcao.estado_conservacao}</dd>
-                <dt className="text-ink/50">% vida consumida</dt>
-                <dd>
-                  {resultado.idade_pct_calculada}% → {resultado.idade_pct_arredondada}%
-                </dd>
-                <dt className="text-ink/50">Fator Ross-Heidecke</dt>
+                <dd>{rotuloEstado(dados.construcao.estado_conservacao)}</dd>
+                {!ehEstadoSimples(dados.construcao.estado_conservacao) && (
+                  <>
+                    <dt className="text-ink/50">% vida consumida</dt>
+                    <dd>
+                      {resultado.idade_pct_calculada}% → {resultado.idade_pct_arredondada}%
+                    </dd>
+                  </>
+                )}
+                <dt className="text-ink/50">Fator de depreciação</dt>
                 <dd>{Number(resultado.fator_depreciacao).toFixed(4)}</dd>
                 <dt className="text-ink/50">Valor depreciado</dt>
                 <dd className="font-medium text-field">
@@ -195,4 +204,8 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
       )}
     </div>
   );
+}
+
+function rotuloEstado(codigo: string): string {
+  return ehEstadoSimples(codigo) ? ROTULO_ESTADO_SIMPLES[codigo] : codigo;
 }

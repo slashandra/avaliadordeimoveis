@@ -1,6 +1,11 @@
 export type CategoriaTerreno = "central" | "perimetral" | "periferica";
 export type PadraoTerreno = "maxima" | "media" | "minima";
-export type EstadoConservacao = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I";
+/** Estados da depreciação simplificada (sem idade). */
+export type EstadoSimples = "NOVO" | "BOM" | "REGULAR" | "REPAROS" | "SEM_VALOR";
+/** Letras A–I = avaliações antigas (Ross-Heidecke com idade); as demais = depreciação simplificada. */
+export type EstadoConservacao =
+  | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I"
+  | EstadoSimples;
 
 export interface ParametroTerreno {
   categoria: CategoriaTerreno;
@@ -42,8 +47,10 @@ export interface DadosTerreno {
 export interface DadosConstrucao {
   area_m2: number;
   padrao_construtivo_id: string;
-  tipo_construcao_id: string;
-  idade_anos: number;
+  /** Só nas avaliações antigas (depreciação por idade). */
+  tipo_construcao_id?: string;
+  /** Só nas avaliações antigas (depreciação por idade). */
+  idade_anos?: number;
   estado_conservacao: EstadoConservacao;
 }
 

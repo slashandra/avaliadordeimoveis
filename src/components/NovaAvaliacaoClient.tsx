@@ -7,7 +7,7 @@ import { calcularAvaliacaoUrbana } from "@/lib/avaliacao/calculo";
 import type {
   CategoriaTerreno,
   Cidade,
-  EstadoConservacao,
+  EstadoSimples,
   FatorRossHeidecke,
   PadraoConstrutivo,
   PadraoTerreno,
@@ -15,16 +15,12 @@ import type {
   TipoConstrucao,
 } from "@/lib/avaliacao/tipos";
 
-const ESTADOS: { codigo: EstadoConservacao; label: string }[] = [
-  { codigo: "A", label: "A — Novo" },
-  { codigo: "B", label: "B — Entre novo e regular" },
-  { codigo: "C", label: "C — Regular" },
-  { codigo: "D", label: "D — Entre regular e reparos simples" },
-  { codigo: "E", label: "E — Reparos simples" },
-  { codigo: "F", label: "F — Entre reparos simples e importantes" },
-  { codigo: "G", label: "G — Reparos importantes" },
-  { codigo: "H", label: "H — Entre reparos importantes e sem valor" },
-  { codigo: "I", label: "I — Sem valor (demolição)" },
+const ESTADOS: { codigo: EstadoSimples; label: string }[] = [
+  { codigo: "NOVO", label: "Novo (sem depreciação)" },
+  { codigo: "BOM", label: "Bom" },
+  { codigo: "REGULAR", label: "Regular" },
+  { codigo: "REPAROS", label: "Precisa de reparos" },
+  { codigo: "SEM_VALOR", label: "Sem valor (só vale o terreno)" },
 ];
 
 const CATEGORIAS: { valor: CategoriaTerreno; label: string }[] = [
@@ -72,9 +68,7 @@ export function NovaAvaliacaoClient({
   const [temConstrucao, setTemConstrucao] = useState(true);
   const [areaConstrucao, setAreaConstrucao] = useState("");
   const [padraoConstrutivoId, setPadraoConstrutivoId] = useState(padroesConstrutivos[0]?.id ?? "");
-  const [tipoConstrucaoId, setTipoConstrucaoId] = useState(tiposConstrucao[0]?.id ?? "");
-  const [idadeAnos, setIdadeAnos] = useState("0");
-  const [estadoConservacao, setEstadoConservacao] = useState<EstadoConservacao>("C");
+  const [estadoConservacao, setEstadoConservacao] = useState<EstadoSimples>("BOM");
 
   const [observacoesRural, setObservacoesRural] = useState("");
   const [areaRural, setAreaRural] = useState("");
@@ -94,8 +88,6 @@ export function NovaAvaliacaoClient({
             ? {
                 area_m2: Number(areaConstrucao || 0),
                 padrao_construtivo_id: padraoConstrutivoId,
-                tipo_construcao_id: tipoConstrucaoId,
-                idade_anos: Number(idadeAnos || 0),
                 estado_conservacao: estadoConservacao,
               }
             : null,
@@ -118,8 +110,6 @@ export function NovaAvaliacaoClient({
     temConstrucao,
     areaConstrucao,
     padraoConstrutivoId,
-    tipoConstrucaoId,
-    idadeAnos,
     estadoConservacao,
     parametrosTerreno,
     padroesConstrutivos,
@@ -165,8 +155,6 @@ export function NovaAvaliacaoClient({
               ? {
                   area_m2: Number(areaConstrucao || 0),
                   padrao_construtivo_id: padraoConstrutivoId,
-                  tipo_construcao_id: tipoConstrucaoId,
-                  idade_anos: Number(idadeAnos || 0),
                   estado_conservacao: estadoConservacao,
                 }
               : null,
@@ -353,35 +341,11 @@ export function NovaAvaliacaoClient({
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="label">Tipo de construção (vida útil)</label>
-                  <select
-                    value={tipoConstrucaoId}
-                    onChange={(e) => setTipoConstrucaoId(e.target.value)}
-                    className="input"
-                  >
-                    {tiposConstrucao.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.nome} ({t.vida_util_anos} anos)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="label">Idade (anos)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={idadeAnos}
-                    onChange={(e) => setIdadeAnos(e.target.value)}
-                    className="input"
-                  />
-                </div>
                 <div className="sm:col-span-2">
                   <label className="label">Estado de conservação</label>
                   <select
                     value={estadoConservacao}
-                    onChange={(e) => setEstadoConservacao(e.target.value as EstadoConservacao)}
+                    onChange={(e) => setEstadoConservacao(e.target.value as EstadoSimples)}
                     className="input"
                   >
                     {ESTADOS.map((e) => (

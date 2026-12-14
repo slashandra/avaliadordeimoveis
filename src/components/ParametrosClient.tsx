@@ -15,7 +15,7 @@ type Aba = (typeof ABAS)[number];
 
 const ESTADOS: EstadoConservacao[] = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
 
-const DESCRICAO_ESTADOS: Record<EstadoConservacao, string> = {
+const DESCRICAO_ESTADOS: Partial<Record<EstadoConservacao, string>> = {
   A: "Novo",
   B: "Entre novo e regular",
   C: "Regular",

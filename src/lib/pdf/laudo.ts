@@ -1,14 +1,32 @@
 import { jsPDF } from "jspdf";
+import {
+  ehEstadoSimples,
+  FATOR_ESTADO_SIMPLES,
+  JUSTIFICATIVA_ESTADO_SIMPLES,
+  LETRAS_ESTADO_SIMPLES,
+  ORDEM_ESTADOS_SIMPLES,
+  ROTULO_ESTADO_SIMPLES,
+} from "../avaliacao/depreciacao-simples";
 import type { ResultadoAvaliacaoUrbana } from "../avaliacao/tipos";
 
 const moeda = (n: number) =>
   n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const MARGEM = 16;
-const LARGURA_PAGINA = 210;
-const LARGURA_UTIL = LARGURA_PAGINA - MARGEM * 2;
-const ALTURA_PAGINA = 297;
-const RODAPE_Y = ALTURA_PAGINA - 12;
+const fator = (n: number, casas = 3) => n.toFixed(casas).replace(".", ",");
+
+// Página A4, margens generosas
+const M = 22;
+const LARGURA = 210;
+const ALTURA = 297;
+const UTIL = LARGURA - M * 2;
+const LIMITE_Y = ALTURA - 24;
+
+// Paleta contida: grafite, cinza, verde-musgo
+const TINTA: [number, number, number] = [32, 36, 34];
+const CINZA: [number, number, number] = [128, 132, 130];
+const LINHA: [number, number, number] = [214, 217, 214];
+const VERDE: [number, number, number] = [63, 90, 68];
+const FUNDO: [number, number, number] = [246, 247, 245];
 
 export interface DadosLaudo {
   avaliadorNome: string;
@@ -28,189 +46,306 @@ export interface DadosLaudo {
     area_m2: number;
     padraoNome: string;
     tipoNome: string;
-    idade_anos: number;
+    idade_anos?: number;
     estado_conservacao: string;
   } | null;
   resultado: ResultadoAvaliacaoUrbana;
 }
 
-class Redator {
+class Pagina {
   doc: jsPDF;
-  y: number = MARGEM;
+  y = M;
 
   constructor(doc: jsPDF) {
     this.doc = doc;
   }
 
-  espaco(altura: number) {
-    if (this.y + altura > RODAPE_Y) {
+  garantir(altura: number) {
+    if (this.y + altura > LIMITE_Y) {
       this.doc.addPage();
-      this.y = MARGEM;
+      this.y = M;
     }
-    this.y += altura;
   }
 
-  titulo(texto: string, tamanho = 13) {
-    this.espaco(tamanho / 2.2);
-    this.doc.setFont("helvetica", "bold");
+  cor(c: [number, number, number]) {
+    this.doc.setTextColor(c[0], c[1], c[2]);
+  }
+
+  fio(cor = LINHA, largura = 0.2, x1 = M, x2 = LARGURA - M) {
+    this.doc.setDrawColor(cor[0], cor[1], cor[2]);
+    this.doc.setLineWidth(largura);
+    this.doc.line(x1, this.y, x2, this.y);
+  }
+
+  /** Texto pequeno em caixa-alta com espaçamento entre letras. */
+  rotuloMaiusculo(texto: string, x: number, y: number, tamanho = 6.5, cor = CINZA) {
+    this.doc.setFont("helvetica", "normal");
     this.doc.setFontSize(tamanho);
-    this.doc.setTextColor(26, 29, 28);
-    this.doc.text(texto, MARGEM, this.y);
-    this.espaco(tamanho / 3.5);
+    this.cor(cor);
+    this.doc.text(texto.toUpperCase(), x, y, { charSpace: 0.45 });
   }
 
-  subtitulo(texto: string) {
+  /** Título de seção: serifado, com fio fino logo abaixo. */
+  secao(numero: string, texto: string) {
+    this.garantir(18);
+    this.y += 9;
+    this.rotuloMaiusculo(numero, M, this.y - 4.2, 6.5, VERDE);
+    this.doc.setFont("times", "normal");
+    this.doc.setFontSize(14);
+    this.cor(TINTA);
+    this.doc.text(texto, M, this.y + 1);
+    this.y += 4.5;
+    this.fio(LINHA, 0.2);
+    this.y += 5;
+  }
+
+  /** Linha de livro-caixa: rótulo à esquerda, valor alinhado à direita. */
+  linha(rotulo: string, valor: string, destaque = false) {
+    this.garantir(7);
     this.doc.setFont("helvetica", "normal");
     this.doc.setFontSize(8.5);
-    this.doc.setTextColor(90, 90, 90);
-    this.doc.text(texto, MARGEM, this.y);
-    this.espaco(6.5);
+    this.cor(CINZA);
+    this.doc.text(rotulo, M, this.y);
+    this.doc.setFont("helvetica", destaque ? "bold" : "normal");
+    this.cor(destaque ? VERDE : TINTA);
+    this.doc.text(valor, LARGURA - M, this.y, { align: "right" });
+    this.y += 5.6;
   }
 
-  secao(texto: string) {
-    this.espaco(6);
-    this.doc.setFont("helvetica", "bold");
-    this.doc.setFontSize(10.5);
-    this.doc.setTextColor(63, 90, 68);
-    this.doc.text(texto, MARGEM, this.y);
-    this.espaco(2.5);
-    this.doc.setDrawColor(63, 90, 68);
-    this.doc.setLineWidth(0.35);
-    this.doc.line(MARGEM, this.y, MARGEM + 26, this.y);
-    this.espaco(5.5);
-    this.doc.setTextColor(26, 29, 28);
-  }
-
-  linha(rotulo: string, valor: string) {
-    this.doc.setFont("helvetica", "bold");
-    this.doc.setFontSize(8);
-    this.doc.setTextColor(70, 70, 70);
-    this.doc.text(rotulo, MARGEM, this.y);
-    this.doc.setFont("helvetica", "normal");
-    this.doc.setTextColor(26, 29, 28);
-    const linhasValor = this.doc.splitTextToSize(valor, LARGURA_UTIL - 55);
-    this.doc.text(linhasValor, MARGEM + 55, this.y);
-    this.espaco(Math.max(4.6, linhasValor.length * 4.2));
-  }
-
-  divisor() {
-    this.espaco(1.5);
-    this.doc.setDrawColor(210, 210, 210);
-    this.doc.setLineWidth(0.2);
-    this.doc.line(MARGEM, this.y, LARGURA_PAGINA - MARGEM, this.y);
-    this.espaco(8);
-  }
-
-  paragrafo(texto: string, tamanho = 7) {
+  paragrafo(texto: string, tamanho = 8, cor = CINZA, largura = UTIL) {
     this.doc.setFont("helvetica", "normal");
     this.doc.setFontSize(tamanho);
-    this.doc.setTextColor(100, 100, 100);
-    const linhas = this.doc.splitTextToSize(texto, LARGURA_UTIL);
-    const alturaLinha = tamanho / 2.3;
-    this.espaco(linhas.length * alturaLinha + 1.5);
-    this.doc.text(linhas, MARGEM, this.y - linhas.length * alturaLinha);
+    this.cor(cor);
+    const linhas = this.doc.splitTextToSize(texto, largura) as string[];
+    const alturaLinha = tamanho * 0.5;
+    this.garantir(linhas.length * alturaLinha + 2);
+    this.doc.text(linhas, M, this.y);
+    this.y += linhas.length * alturaLinha + 2;
+  }
+}
+
+function rodape(doc: jsPDF) {
+  const total = doc.getNumberOfPages();
+  for (let i = 1; i <= total; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]);
+    doc.setLineWidth(0.2);
+    doc.line(M, ALTURA - 15, LARGURA - M, ALTURA - 15);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.5);
+    doc.setTextColor(CINZA[0], CINZA[1], CINZA[2]);
+    doc.text("PARECER DE AVALIAÇÃO IMOBILIÁRIA", M, ALTURA - 10.5, { charSpace: 0.4 });
+    doc.text(`${i} / ${total}`, LARGURA - M, ALTURA - 10.5, { align: "right" });
   }
 }
 
 export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const r = new Redator(doc);
+  const p = new Pagina(doc);
 
-  r.titulo("Laudo de Avaliação Imobiliária");
-  r.subtitulo("Método Evolutivo — terreno + construção depreciada");
-  r.divisor();
+  // ── Cabeçalho ───────────────────────────────────────────────
+  p.y = M + 2;
+  p.rotuloMaiusculo("Método Evolutivo", M, p.y, 6.8, VERDE);
+  p.y += 9;
+  doc.setFont("times", "normal");
+  doc.setFontSize(23);
+  p.cor(TINTA);
+  doc.text("Parecer de Avaliação Imobiliária", M, p.y);
+  p.y += 6.5;
+  p.fio(VERDE, 0.5, M, M + 14);
+  p.y += 9;
 
-  r.linha("Data da avaliação:", dados.dataAvaliacao);
-  if (dados.protocolo) r.linha("Protocolo ITCD:", dados.protocolo);
-  r.linha("Proprietário:", dados.proprietarioNome ?? "—");
-  r.linha("Município:", dados.cidadeNome);
-  r.linha("Endereço:", dados.endereco ?? "—");
+  // ── Identificação em duas colunas ───────────────────────────
+  const col2 = M + UTIL / 2 + 4;
+  const campo = (rotulo: string, valor: string, x: number, y: number, largura: number) => {
+    p.rotuloMaiusculo(rotulo, x, y, 6.2);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.5);
+    p.cor(TINTA);
+    const linhas = doc.splitTextToSize(valor, largura) as string[];
+    doc.text(linhas, x, y + 4.6);
+    return linhas.length;
+  };
+  const l1 = campo("Data da avaliação", dados.dataAvaliacao, M, p.y, UTIL / 2 - 6);
+  const l2 = campo("Município", dados.cidadeNome, col2, p.y, UTIL / 2 - 4);
+  p.y += 9.5 + Math.max(l1, l2 - 1) * 4.2;
+  const l3 = campo("Proprietário", dados.proprietarioNome ?? "—", M, p.y, UTIL / 2 - 6);
+  const l4 = campo("Protocolo ITCD", dados.protocolo ?? "—", col2, p.y, UTIL / 2 - 4);
+  p.y += 9.5 + Math.max(l3, l4 - 1) * 4.2;
+  const l5 = campo("Endereço", dados.endereco ?? "—", M, p.y, UTIL);
+  p.y += 9.5 + (l5 - 1) * 4.2;
 
   if (dados.fotoBase64) {
-    r.espaco(2.5);
-    const larguraImg = 60;
-    const alturaImg = 40;
-    if (r.y + alturaImg > RODAPE_Y) {
-      doc.addPage();
-      r.y = MARGEM;
-    }
+    const w = 78;
+    const h = 52;
+    p.garantir(h + 6);
     try {
-      doc.addImage(dados.fotoBase64, "JPEG", MARGEM, r.y, larguraImg, alturaImg, undefined, "FAST");
+      doc.addImage(dados.fotoBase64, "JPEG", M, p.y, w, h, undefined, "FAST");
+      doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]);
+      doc.setLineWidth(0.2);
+      doc.rect(M, p.y, w, h);
     } catch {
       // formato de imagem não suportado — segue sem a foto no PDF
     }
-    r.espaco(alturaImg + 4);
+    p.y += h + 4;
   }
 
-  r.secao("1. Avaliação do terreno");
-  r.linha("Área do terreno:", `${dados.terreno.area_m2.toLocaleString("pt-BR")} m²`);
-  r.linha("Categoria:", capitalizar(dados.terreno.categoria));
-  r.linha("Padrão:", capitalizar(dados.terreno.padrao));
-  r.linha(
-    "Valor-base do m²:",
-    `${moeda(dados.resultado.valor_m2_terreno_base)}  ×  índice ${dados.resultado.indice_cidade}`
+  // ── 1. Terreno ──────────────────────────────────────────────
+  p.secao("01", "Terreno");
+  p.linha("Área do terreno", `${dados.terreno.area_m2.toLocaleString("pt-BR")} m²`);
+  p.linha("Categoria", rotuloTerreno(dados.terreno.categoria));
+  p.linha("Padrão", rotuloTerreno(dados.terreno.padrao));
+  p.linha(
+    "Valor-base do m² × índice do município",
+    `${moeda(dados.resultado.valor_m2_terreno_base)} × ${dados.resultado.indice_cidade}`
   );
-  r.linha("Valor do terreno:", moeda(dados.resultado.valor_terreno));
+  p.linha("Valor do terreno", moeda(dados.resultado.valor_terreno), true);
 
+  // ── 2. Construção ───────────────────────────────────────────
   if (dados.construcao) {
-    r.secao("2. Avaliação da construção");
-    r.linha("Área construída:", `${dados.construcao.area_m2.toLocaleString("pt-BR")} m²`);
-    r.linha("Padrão construtivo:", dados.construcao.padraoNome);
-    r.linha("Tipo de construção:", dados.construcao.tipoNome);
-    r.linha("Idade:", `${dados.construcao.idade_anos} anos`);
-    r.linha(
-      "Estado de conservação:",
-      `${dados.construcao.estado_conservacao} — ${descricaoEstado(dados.construcao.estado_conservacao)}`
-    );
-    r.linha("Valor de reprodução (bruto):", moeda(dados.resultado.valor_construcao_bruto));
-    r.linha(
-      "Idade em % da vida útil:",
-      `${dados.resultado.idade_pct_calculada}%  (arredondado para ${dados.resultado.idade_pct_arredondada}%)`
-    );
-    r.linha("Fator de depreciação (Ross-Heidecke):", dados.resultado.fator_depreciacao.toFixed(4));
-    r.linha("Valor depreciado da construção:", moeda(dados.resultado.valor_construcao_depreciado));
+    const estado = dados.construcao.estado_conservacao;
+    p.secao("02", "Construção");
+    p.linha("Área construída", `${dados.construcao.area_m2.toLocaleString("pt-BR")} m²`);
+    p.linha("Padrão construtivo", dados.construcao.padraoNome);
+    p.linha("Valor de reprodução (bruto)", moeda(dados.resultado.valor_construcao_bruto));
+
+    if (ehEstadoSimples(estado)) {
+      p.linha("Estado de conservação", ROTULO_ESTADO_SIMPLES[estado]);
+      p.linha("Fator de depreciação", fator(FATOR_ESTADO_SIMPLES[estado]));
+    } else {
+      p.linha("Tipo de construção", dados.construcao.tipoNome);
+      p.linha("Idade", `${dados.construcao.idade_anos ?? 0} anos`);
+      p.linha("Estado de conservação", `${estado} — ${descricaoEstado(estado)}`);
+      p.linha(
+        "Idade em % da vida útil",
+        `${dados.resultado.idade_pct_calculada}% (arredondado para ${dados.resultado.idade_pct_arredondada}%)`
+      );
+      p.linha("Fator de depreciação (Ross-Heidecke)", fator(dados.resultado.fator_depreciacao, 4));
+    }
+    p.linha("Valor depreciado da construção", moeda(dados.resultado.valor_construcao_depreciado), true);
+
+    // ── 3. Fundamentação da depreciação ───────────────────────
+    p.secao("03", "Fundamentação da depreciação");
+    if (ehEstadoSimples(estado)) {
+      p.paragrafo(
+        "A depreciação da construção considera apenas o estado de conservação do imóvel. " +
+          "Cada estado corresponde a uma faixa da tabela de Ross-Heidecke, e o fator aplicado é a " +
+          "média simples dos fatores das letras da faixa, nas idades de 0% a 50% da vida útil (primeira metade da vida útil do imóvel).",
+        8,
+        CINZA
+      );
+      p.y += 1.5;
+      tabelaFaixas(p, estado);
+      p.y += 2;
+      p.paragrafo(
+        `Estado adotado: ${ROTULO_ESTADO_SIMPLES[estado]}, fator ${fator(FATOR_ESTADO_SIMPLES[estado])}. ` +
+          `Justificativa: ${JUSTIFICATIVA_ESTADO_SIMPLES[estado]}`,
+        8,
+        TINTA
+      );
+    } else {
+      p.paragrafo(
+        "A depreciação da construção foi obtida pela tabela de Ross-Heidecke, cruzando a idade do " +
+          "imóvel, em percentual da vida útil do tipo de construção, com o seu estado de conservação.",
+        8,
+        CINZA
+      );
+    }
   }
 
-  r.divisor();
+  // ── Valor total ─────────────────────────────────────────────
+  p.garantir(34);
+  p.y += 6;
+  doc.setFillColor(FUNDO[0], FUNDO[1], FUNDO[2]);
+  doc.rect(M, p.y, UTIL, 24, "F");
+  doc.setFillColor(VERDE[0], VERDE[1], VERDE[2]);
+  doc.rect(M, p.y, 0.9, 24, "F");
+  p.rotuloMaiusculo("Valor total estimado do imóvel", M + 7, p.y + 8.5, 6.5, VERDE);
+  doc.setFont("times", "normal");
+  doc.setFontSize(21);
+  p.cor(TINTA);
+  doc.text(moeda(dados.resultado.valor_total), M + 7, p.y + 18.5);
+  p.y += 24 + 8;
 
-  r.espaco(2);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10.5);
-  doc.setTextColor(63, 90, 68);
-  doc.text("Valor total estimado do imóvel", MARGEM, r.y);
-  r.espaco(7);
-  doc.setFontSize(15);
-  doc.text(moeda(dados.resultado.valor_total), MARGEM, r.y);
-  r.espaco(8);
-
-  r.paragrafo(
-    "Avaliação elaborada pelo Método Evolutivo, com valor do terreno obtido por comparação a " +
-      "valores-padrão de mercado da região e valor da construção obtido pelo Custo Unitário Básico " +
-      "(CUB/m², SINDUSCOM-MG, conforme NBR 12.721:2006), depreciado pela tabela de Ross-Heidecke em " +
-      "função da idade e do estado de conservação."
+  p.paragrafo(
+    "Avaliação elaborada pelo Método Evolutivo: valor do terreno obtido por comparação a valores-padrão " +
+      "de mercado da região e valor da construção obtido pelo Custo Unitário Básico (CUB/m², SINDUSCOM-MG, " +
+      "conforme NBR 12.721:2006), depreciado conforme o estado de conservação " +
+      (dados.construcao && ehEstadoSimples(dados.construcao.estado_conservacao)
+        ? "com fatores derivados da tabela de Ross-Heidecke."
+        : "pela tabela de Ross-Heidecke."),
+    7.2,
+    CINZA
   );
 
-  r.espaco(9);
-  doc.setTextColor(26, 29, 28);
+  // ── Assinatura ──────────────────────────────────────────────
+  p.garantir(28);
+  p.y += 14;
+  p.fio(TINTA, 0.25, M, M + 62);
+  p.y += 5;
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.5);
-  doc.text(dados.avaliadorNome, MARGEM, r.y);
-  if (dados.avaliadorMasp) {
-    r.espaco(4);
-    doc.setFont("helvetica", "normal");
-    doc.text(`MASP ${dados.avaliadorMasp}`, MARGEM, r.y);
-  }
-  r.espaco(4);
+  doc.setFontSize(9);
+  p.cor(TINTA);
+  doc.text(dados.avaliadorNome, M, p.y);
+  p.y += 4.4;
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
-  doc.setTextColor(120, 120, 120);
-  doc.text("Avaliador responsável", MARGEM, r.y);
+  doc.setFontSize(8);
+  p.cor(CINZA);
+  if (dados.avaliadorMasp) {
+    doc.text(`MASP ${dados.avaliadorMasp}`, M, p.y);
+    p.y += 4;
+  }
+  doc.text("Avaliador responsável", M, p.y);
 
+  rodape(doc);
   return doc;
 }
 
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+/** Mini-tabela com as 5 faixas; a usada fica em destaque. */
+function tabelaFaixas(p: Pagina, usado: keyof typeof FATOR_ESTADO_SIMPLES) {
+  const { doc } = p;
+  const colEstado = M;
+  const colLetras = M + 62;
+  const colFator = LARGURA - M;
+
+  p.garantir(40);
+  p.rotuloMaiusculo("Estado", colEstado, p.y, 6, CINZA);
+  p.rotuloMaiusculo("Letras de Ross-Heidecke", colLetras, p.y, 6, CINZA);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6);
+  p.cor(CINZA);
+  doc.text("FATOR", colFator, p.y, { align: "right", charSpace: 0.45 });
+  p.y += 2.6;
+  p.fio(LINHA, 0.2);
+  p.y += 4.6;
+
+  for (const e of ORDEM_ESTADOS_SIMPLES) {
+    const atual = e === usado;
+    if (atual) {
+      doc.setFillColor(FUNDO[0], FUNDO[1], FUNDO[2]);
+      doc.rect(M - 1.5, p.y - 3.8, UTIL + 3, 5.8, "F");
+    }
+    doc.setFont("helvetica", atual ? "bold" : "normal");
+    doc.setFontSize(8.5);
+    p.cor(atual ? VERDE : TINTA);
+    doc.text(ROTULO_ESTADO_SIMPLES[e], colEstado, p.y);
+    doc.text(LETRAS_ESTADO_SIMPLES[e], colLetras, p.y);
+    doc.text(fator(FATOR_ESTADO_SIMPLES[e]), colFator, p.y, { align: "right" });
+    p.y += 5.8;
+  }
+  p.fio(LINHA, 0.2);
+}
+
+function rotuloTerreno(s: string) {
+  const mapa: Record<string, string> = {
+    central: "Central",
+    perimetral: "Perimetral",
+    periferica: "Periférica",
+    maxima: "Máxima",
+    media: "Média",
+    minima: "Mínima",
+  };
+  return mapa[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function descricaoEstado(codigo: string): string {
