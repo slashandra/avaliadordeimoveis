@@ -381,6 +381,8 @@ function rotuloTerreno(s: string) {
     central: "Central",
     perimetral: "Perimetral",
     periferica: "Periférica",
+    condominio_alto: "Condomínio padrão alto",
+    condominio_medio: "Condomínio padrão médio",
     maxima: "Máxima",
     media: "Média",
     minima: "Mínima",

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { calcularAvaliacaoUrbana } from "@/lib/avaliacao/calculo";
+import { ehCondominio } from "@/lib/avaliacao/tipos";
 import type {
   CategoriaTerreno,
   Cidade,
@@ -27,6 +28,8 @@ const CATEGORIAS: { valor: CategoriaTerreno; label: string }[] = [
   { valor: "central", label: "Área central" },
   { valor: "perimetral", label: "Área perimetral" },
   { valor: "periferica", label: "Área periférica" },
+  { valor: "condominio_alto", label: "Condomínio padrão alto (Vale Verde, Nações)" },
+  { valor: "condominio_medio", label: "Condomínio padrão médio (Monte Belo, Vale Verde II)" },
 ];
 
 const PADROES_TERRENO: { valor: PadraoTerreno; label: string }[] = [
@@ -320,7 +323,11 @@ export function NovaAvaliacaoClient({
                 <label className="label">Categoria</label>
                 <select
                   value={categoria}
-                  onChange={(e) => setCategoria(e.target.value as CategoriaTerreno)}
+                  onChange={(e) => {
+                    const nova = e.target.value as CategoriaTerreno;
+                    setCategoria(nova);
+                    if (ehCondominio(nova)) setPadraoTerreno("media");
+                  }}
                   className="input"
                 >
                   {CATEGORIAS.map((c) => (
@@ -330,20 +337,22 @@ export function NovaAvaliacaoClient({
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="label">Padrão</label>
-                <select
-                  value={padraoTerreno}
-                  onChange={(e) => setPadraoTerreno(e.target.value as PadraoTerreno)}
-                  className="input"
-                >
-                  {PADROES_TERRENO.map((p) => (
-                    <option key={p.valor} value={p.valor}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {!ehCondominio(categoria) && (
+                <div>
+                  <label className="label">Padrão</label>
+                  <select
+                    value={padraoTerreno}
+                    onChange={(e) => setPadraoTerreno(e.target.value as PadraoTerreno)}
+                    className="input"
+                  >
+                    {PADROES_TERRENO.map((p) => (
+                      <option key={p.valor} value={p.valor}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           </div>
 

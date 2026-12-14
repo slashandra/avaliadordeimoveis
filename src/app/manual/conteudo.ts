@@ -204,7 +204,7 @@ export const HTML_MANUAL = `
             <tr><td class="fname">Protocolo ITCD</td><td class="fdesc">Número do protocolo do processo de ITCD ao qual essa avaliação se refere. <span class="tag-opt">opcional</span></td></tr>
             <tr><td class="fname">Proprietário</td><td class="fdesc">Nome de quem solicita ou figura no processo. Campo livre.</td></tr>
             <tr><td class="fname">Foto do imóvel</td><td class="fdesc">Imagem enviada pelo avaliador; aparece no detalhe da avaliação e no laudo em PDF. <span class="tag-opt">opcional</span></td></tr>
-            <tr><td class="fname">Categoria do terreno</td><td class="fdesc">Central, perimetral ou periférica — define a faixa de valor do m² do terreno.</td></tr>
+            <tr><td class="fname">Categoria do terreno</td><td class="fdesc">Central, perimetral, periférica, Condomínio padrão alto (Vale Verde e das Nações) ou Condomínio padrão médio (Monte Belo e Vale Verde II) — define a faixa de valor do m² do terreno. Nos condomínios não há escolha de padrão: cada categoria tem um valor único de m².</td></tr>
             <tr><td class="fname">Padrão do terreno</td><td class="fdesc">Máxima, média ou mínima dentro da categoria escolhida.</td></tr>
             <tr><td class="fname">Padrão construtivo</td><td class="fdesc">Popular, baixo, normal, alto (residencial), normal/alto (comercial) ou galpão industrial — define o CUB/m².</td></tr>
             <tr><td class="fname">Estado de conservação</td><td class="fdesc">Novo, bom, regular, precisa de reparos ou sem valor. Cada estado tem um fator de depreciação fixo — ver a seção <a href="#construcao-calc" style="color:var(--field); text-decoration: underline;">Cálculo da construção</a>.</td></tr>
@@ -441,7 +441,7 @@ export const HTML_MANUAL = `
           <span class="num"></span>
           <div>
             <h4>1. Quatro medidas, comparadas com Passos</h4>
-            <p>Para cada município, dividiu-se cada medida pelo valor de Passos (que fica com 1,00): <strong>PIB municipal de 2023</strong>, <strong>população estimada de 2026</strong>, <strong>empregos formais de 2024</strong> (pessoal ocupado assalariado) e <strong>salário médio mensal de 2024</strong>. Todas são do IBGE (PIB municipal, estimativas de população e Cadastro Central de Empresas). São os dados oficiais mais recentes de cada fonte.</p>
+            <p>Para cada município, dividiu-se cada medida pelo valor de Passos (que fica com 1,00): <strong>PIB municipal de 2023</strong>, <strong>população estimada de 2026</strong>, <strong>empregos formais de 2025</strong> (vínculos ativos em 31/12, RAIS do Ministério do Trabalho e Emprego) e <strong>salário médio mensal de 2024</strong> (IBGE, Cadastro Central de Empresas; a RAIS 2025 não traz salário por município). PIB e população são do IBGE. São os dados oficiais mais recentes de cada fonte.</p>
           </div>
         </div>
         <div class="step">
@@ -499,14 +499,14 @@ export const HTML_MANUAL = `
           <div class="ic">R$</div>
           <div>
             <h4>Valores-base do terreno (Passos/MG)</h4>
-            <p>Definidos pelo avaliador responsável para as três categorias (central, perimetral, periférica) e três padrões (máxima, média, mínima) de localização do município-sede.</p>
+            <p>Definidos pelo avaliador responsável para as três categorias (central, perimetral, periférica) e três padrões (máxima, média, mínima) de localização do município-sede. Para terrenos em condomínio fechado de Passos há duas categorias com valor único de m²: <strong>Condomínio padrão alto</strong> (Vale Verde e das Nações, R$ 2.455/m²) e <strong>Condomínio padrão médio</strong> (Monte Belo e Vale Verde II, R$ 1.688/m²), médias simples de anúncios levantados em 14/12/2026 (lista com links na tela Parâmetros, aba Terreno).</p>
           </div>
         </div>
         <div class="source">
           <div class="ic">%</div>
           <div>
             <h4>Índices por município da região</h4>
-            <p>Coeficiente aplicado sobre os valores de Passos/MG para cada cidade vizinha, calculado a partir de PIB municipal 2023, população estimada 2026, empregos formais 2024 e salário médio 2024 (todos do <strong>IBGE</strong>), conforme descrito na seção <a href="#indices" style="color:var(--field); text-decoration: underline;">Índice dos municípios</a>.</p>
+            <p>Coeficiente aplicado sobre os valores de Passos/MG para cada cidade vizinha, calculado a partir de PIB municipal 2023, população estimada 2026, empregos formais 2025 (RAIS/MTE) e salário médio 2024 (IBGE), conforme descrito na seção <a href="#indices" style="color:var(--field); text-decoration: underline;">Índice dos municípios</a>.</p>
           </div>
         </div>
         <div class="source">

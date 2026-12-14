@@ -9,6 +9,14 @@ import type {
   ParametroTerreno,
   TipoConstrucao,
 } from "@/lib/avaliacao/tipos";
+import { ROTULO_CATEGORIA_TERRENO } from "@/lib/avaliacao/tipos";
+import {
+  DATA_LEVANTAMENTO_CONDOMINIOS,
+  REFERENCIAS_CONDOMINIO_ALTO,
+  REFERENCIAS_CONDOMINIO_MEDIO,
+  mediaPorM2,
+  type ReferenciaCondominio,
+} from "@/lib/avaliacao/referencias-condominios";
 
 const ABAS = ["Cidades", "Terreno", "CUB (construção)", "Vida útil", "Ross-Heidecke"] as const;
 type Aba = (typeof ABAS)[number];
@@ -29,9 +37,9 @@ const DESCRICAO_ESTADOS: Partial<Record<EstadoConservacao, string>> = {
 
 const FONTES: Record<Aba, string> = {
   Cidades:
-    "Índices aplicados sobre os valores-base de Passos/MG, calculados a partir de PIB municipal 2023, população estimada 2026, empregos formais 2024 e salário médio 2024 (IBGE). Índice = 0,5 + 0,5 × raiz da nota composta em relação a Passos, arredondado de 0,05 em 0,05. Detalhes no Manual do Avaliador.",
+    "Índices aplicados sobre os valores-base de Passos/MG, calculados a partir de PIB municipal 2023, população estimada 2026, empregos formais 2025 (RAIS/MTE) e salário médio 2024 (IBGE). Índice = 0,5 + 0,5 × raiz da nota composta em relação a Passos, arredondado de 0,05 em 0,05. Detalhes no Manual do Avaliador.",
   Terreno:
-    "Valores-base do m² de terreno para Passos/MG (categoria central/perimetral/periférica × padrão máxima/média/mínima), conforme prompt de avaliação do avaliador responsável.",
+    "Valores-base do m² de terreno para Passos/MG (categoria central/perimetral/periférica × padrão máxima/média/mínima), conforme prompt de avaliação do avaliador responsável. Condomínio padrão alto e médio: média simples do R$/m² de anúncios levantados em 14/12/2026 (lista com links logo abaixo da tabela).",
   "CUB (construção)":
     "Custo Unitário Básico (CUB/m²) por padrão construtivo, extraído do SINDUSCON-MG de novembro de 2026 (mão de obra com encargos sociais onerados), calculado conforme a ABNT NBR 12.721:2006. Cada padrão usa a média simples dos projetos-padrão da tabela (ex.: Residencial Normal = R-1, PP-4, R-8 e R-16).",
   "Vida útil":
@@ -143,13 +151,30 @@ export function ParametrosClient({
             <tbody className="divide-y divide-ink/8">
               {parametrosTerrenoIniciais.map((p) => (
                 <tr key={`${p.categoria}-${p.padrao}`}>
-                  <td className="px-4 py-2.5 capitalize">{p.categoria}</td>
+                  <td className="px-4 py-2.5 capitalize">
+                    {ROTULO_CATEGORIA_TERRENO[p.categoria] ?? p.categoria}
+                  </td>
                   <td className="px-4 py-2.5 capitalize">{p.padrao}</td>
                   <td className="px-4 py-2.5">{moeda(p.valor_m2)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <div className="space-y-8 border-t border-ink/10 p-4">
+            <TabelaReferencias
+              titulo="Condomínio padrão alto — Vale Verde e das Nações"
+              refs={REFERENCIAS_CONDOMINIO_ALTO}
+            />
+            <TabelaReferencias
+              titulo="Condomínio padrão médio — Monte Belo e Vale Verde II"
+              refs={REFERENCIAS_CONDOMINIO_MEDIO}
+            />
+            <p className="text-xs text-ink/50">
+              Levantamento de {DATA_LEVANTAMENTO_CONDOMINIOS}. São preços pedidos (oferta), não de venda fechada. Cada
+              anúncio foi aberto e conferido; anúncios idênticos do mesmo lote em mais de uma imobiliária entram uma vez.
+              Confirme sempre preço e disponibilidade na imobiliária.
+            </p>
+          </div>
         </div>
       )}
 
@@ -255,6 +280,47 @@ export function ParametrosClient({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+
+function TabelaReferencias({ titulo, refs }: { titulo: string; refs: ReferenciaCondominio[] }) {
+  return (
+    <div>
+      <h3 className="mb-2 text-sm font-semibold">{titulo}</h3>
+      <table className="w-full text-sm">
+        <thead className="text-left text-xs uppercase tracking-wide text-ink/50">
+          <tr>
+            <th className="py-2 pr-3">Condomínio</th>
+            <th className="py-2 pr-3">Imobiliária (link)</th>
+            <th className="py-2 pr-3">Área</th>
+            <th className="py-2 pr-3">Valor pedido</th>
+            <th className="py-2">R$/m²</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-ink/8">
+          {refs.map((r, i) => (
+            <tr key={`${r.url}-${i}`}>
+              <td className="py-2 pr-3">{r.condominio}</td>
+              <td className="py-2 pr-3">
+                <a href={r.url} target="_blank" rel="noopener noreferrer" className="underline">
+                  {r.imobiliaria}
+                </a>
+              </td>
+              <td className="py-2 pr-3">{r.area_m2.toLocaleString("pt-BR")} m²</td>
+              <td className="py-2 pr-3">{moeda(r.valor)}</td>
+              <td className="py-2">{moeda(r.valor / r.area_m2)}</td>
+            </tr>
+          ))}
+          <tr className="font-semibold">
+            <td className="py-2 pr-3" colSpan={4}>
+              Média simples do R$/m² ({refs.length} anúncios)
+            </td>
+            <td className="py-2">{moeda(mediaPorM2(refs))}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }

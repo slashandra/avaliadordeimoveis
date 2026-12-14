@@ -5,7 +5,8 @@ import { ehEstadoSimples, ROTULO_ESTADO_SIMPLES } from "@/lib/avaliacao/deprecia
 import { useRouter } from "next/navigation";
 import { gerarLaudoPdf } from "@/lib/pdf/laudo";
 import { createClient } from "@/lib/supabase/client";
-import type { PadraoConstrutivo, TipoConstrucao } from "@/lib/avaliacao/tipos";
+import type { CategoriaTerreno, PadraoConstrutivo, TipoConstrucao } from "@/lib/avaliacao/tipos";
+import { ehCondominio, ROTULO_CATEGORIA_TERRENO } from "@/lib/avaliacao/tipos";
 
 const moeda = (n: number) =>
   Number(n ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -158,7 +159,9 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
               <dd>{dados.terreno?.area_m2} m²</dd>
               <dt className="text-ink/50">Categoria / padrão</dt>
               <dd className="capitalize">
-                {dados.terreno?.categoria} / {dados.terreno?.padrao}
+                {dados.terreno && ehCondominio(dados.terreno.categoria)
+                  ? ROTULO_CATEGORIA_TERRENO[dados.terreno.categoria as CategoriaTerreno]
+                  : `${dados.terreno?.categoria} / ${dados.terreno?.padrao}`}
               </dd>
               <dt className="text-ink/50">Valor-base × índice</dt>
               <dd>

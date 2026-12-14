@@ -1,4 +1,20 @@
-export type CategoriaTerreno = "central" | "perimetral" | "periferica";
+export type CategoriaTerreno =
+  | "central"
+  | "perimetral"
+  | "periferica"
+  | "condominio_alto"
+  | "condominio_medio";
+
+/** Condomínio fechado: um valor único de m² por categoria (padrão "media"). */
+export const ehCondominio = (c: CategoriaTerreno) => c === "condominio_alto" || c === "condominio_medio";
+
+export const ROTULO_CATEGORIA_TERRENO: Record<CategoriaTerreno, string> = {
+  central: "Área central",
+  perimetral: "Área perimetral",
+  periferica: "Área periférica",
+  condominio_alto: "Condomínio padrão alto",
+  condominio_medio: "Condomínio padrão médio",
+};
 export type PadraoTerreno = "maxima" | "media" | "minima";
 /** Estados da depreciação simplificada (sem idade). */
 export type EstadoSimples = "NOVO" | "BOM" | "REGULAR" | "REPAROS" | "SEM_VALOR";
