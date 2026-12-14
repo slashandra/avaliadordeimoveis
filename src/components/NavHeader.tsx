@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 const LINKS = [
   { href: "/avaliacoes", label: "Avaliações" },
   { href: "/parametros", label: "Parâmetros" },
-  { href: "/manual", label: "Manual do usuário" },
+  { href: "/manual", label: "Manual do avaliador" },
 ];
 
 export function NavHeader() {

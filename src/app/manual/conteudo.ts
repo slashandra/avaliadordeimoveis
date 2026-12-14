@@ -44,7 +44,7 @@ export const HTML_MANUAL = `
     </div>
 
     <section class="hero" id="visao-geral">
-      <span class="eyebrow"><span class="dot"></span>Manual do usuário</span>
+      <span class="eyebrow"><span class="dot"></span>Manual do avaliador</span>
       <h1>Como usar o Avaliador de Imóveis</h1>
       <p class="lede">
         Guia passo a passo do sistema de avaliação imobiliária pelo <strong>Método Evolutivo</strong>:
