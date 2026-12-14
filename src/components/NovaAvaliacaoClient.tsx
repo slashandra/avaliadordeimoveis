@@ -50,6 +50,8 @@ interface Props {
   padroesConstrutivos: PadraoConstrutivo[];
   tiposConstrucao: TipoConstrucao[];
   fatoresRossHeidecke: FatorRossHeidecke[];
+  /** Avaliação já salva: o formulário abre preenchido e "Salvar" atualiza em vez de criar. */
+  avaliacaoExistente?: any;
 }
 
 export function NovaAvaliacaoClient({
@@ -58,27 +60,32 @@ export function NovaAvaliacaoClient({
   padroesConstrutivos,
   tiposConstrucao,
   fatoresRossHeidecke,
+  avaliacaoExistente,
 }: Props) {
   const router = useRouter();
-  const [tipo, setTipo] = useState<"urbano" | "rural">("urbano");
-  const [protocolo, setProtocolo] = useState("");
-  const [proprietarioNome, setProprietarioNome] = useState("");
-  const [cidadeId, setCidadeId] = useState(cidades[0]?.id ?? "");
-  const [endereco, setEndereco] = useState("");
+  const ex = avaliacaoExistente;
+  const exDados = ex?.dados ?? {};
+  const exIptu = exDados.iptu ?? {};
+  const num = (v: unknown) => (v === undefined || v === null ? "" : String(v));
+  const [tipo, setTipo] = useState<"urbano" | "rural">(ex?.tipo ?? "urbano");
+  const [protocolo, setProtocolo] = useState(ex?.protocolo ?? "");
+  const [proprietarioNome, setProprietarioNome] = useState(ex?.proprietario_nome ?? "");
+  const [cidadeId, setCidadeId] = useState(ex?.cidade_id ?? cidades[0]?.id ?? "");
+  const [endereco, setEndereco] = useState(ex?.endereco ?? "");
   const [foto, setFoto] = useState<File | null>(null);
-  const [iptuTerreno, setIptuTerreno] = useState("");
-  const [iptuConstrucao, setIptuConstrucao] = useState("");
+  const [iptuTerreno, setIptuTerreno] = useState(num(exIptu.valor_venal_terreno));
+  const [iptuConstrucao, setIptuConstrucao] = useState(num(exIptu.valor_venal_construcao));
   const [anexoIptu, setAnexoIptu] = useState<File | null>(null);
-  const [semIptu, setSemIptu] = useState(false);
+  const [semIptu, setSemIptu] = useState(Boolean(exIptu.sem_iptu));
 
-  const [areaTerreno, setAreaTerreno] = useState("");
-  const [categoria, setCategoria] = useState<CategoriaTerreno>("central");
-  const [padraoTerreno, setPadraoTerreno] = useState<PadraoTerreno>("media");
+  const [areaTerreno, setAreaTerreno] = useState(num(exDados.terreno?.area_m2));
+  const [categoria, setCategoria] = useState<CategoriaTerreno>(exDados.terreno?.categoria ?? "central");
+  const [padraoTerreno, setPadraoTerreno] = useState<PadraoTerreno>(exDados.terreno?.padrao ?? "media");
 
-  const [temConstrucao, setTemConstrucao] = useState(true);
-  const [areaConstrucao, setAreaConstrucao] = useState("");
-  const [padraoConstrutivoId, setPadraoConstrutivoId] = useState(padroesConstrutivos[0]?.id ?? "");
-  const [estadoConservacao, setEstadoConservacao] = useState<EstadoSimples>("BOM");
+  const [temConstrucao, setTemConstrucao] = useState(ex ? Boolean(exDados.construcao) : true);
+  const [areaConstrucao, setAreaConstrucao] = useState(num(exDados.construcao?.area_m2));
+  const [padraoConstrutivoId, setPadraoConstrutivoId] = useState(exDados.construcao?.padrao_construtivo_id ?? padroesConstrutivos[0]?.id ?? "");
+  const [estadoConservacao, setEstadoConservacao] = useState<EstadoSimples>(exDados.construcao?.estado_conservacao ?? "BOM");
 
   const [observacoesRural, setObservacoesRural] = useState("");
   const [areaRural, setAreaRural] = useState("");
@@ -165,7 +172,7 @@ export function NovaAvaliacaoClient({
       return;
     }
 
-    let fotoUrl: string | null = null;
+    let fotoUrl: string | null = ex?.foto_url ?? null;
     if (foto) {
       const extensao = foto.name.split(".").pop();
       const caminho = `${user.id}/${crypto.randomUUID()}.${extensao}`;
@@ -183,7 +190,8 @@ export function NovaAvaliacaoClient({
       fotoUrl = urlPublica.publicUrl;
     }
 
-    let anexo: { path: string; nome: string } | undefined;
+    let anexo: { path: string; nome: string } | undefined =
+      exIptu.anexo_path ? { path: exIptu.anexo_path, nome: exIptu.anexo_nome ?? "IPTU" } : undefined;
     if (anexoIptu && tipo === "urbano" && !semIptu) {
       const extensao = anexoIptu.name.split(".").pop();
       const caminho = `${user.id}/${crypto.randomUUID()}.${extensao}`;
@@ -213,10 +221,7 @@ export function NovaAvaliacaoClient({
           }
         : { area_m2: Number(areaRural || 0), observacoes: observacoesRural };
 
-    const { data, error } = await supabase
-      .from("avaliacoes")
-      .insert({
-        avaliador_id: user.id,
+    const campos = {
         cidade_id: cidadeId || null,
         tipo,
         protocolo: protocolo || null,
@@ -226,9 +231,20 @@ export function NovaAvaliacaoClient({
         status: tipo === "urbano" && resultado ? "concluida" : "rascunho",
         dados,
         resultado: resultado ?? {},
-      })
-      .select("id")
-      .single();
+    };
+
+    const { data, error } = ex
+      ? await supabase
+          .from("avaliacoes")
+          .update({ ...campos, updated_at: new Date().toISOString() })
+          .eq("id", ex.id)
+          .select("id")
+          .single()
+      : await supabase
+          .from("avaliacoes")
+          .insert({ avaliador_id: user.id, ...campos })
+          .select("id")
+          .single();
 
     setSalvando(false);
 
@@ -238,6 +254,7 @@ export function NovaAvaliacaoClient({
     }
 
     router.push(`/avaliacoes/${data.id}`);
+    router.refresh();
   }
 
   const abas = (
@@ -329,6 +346,11 @@ export function NovaAvaliacaoClient({
               onChange={(e) => setFoto(e.target.files?.[0] ?? null)}
               className="input file:mr-3 file:rounded-md file:border-0 file:bg-ink/5 file:px-3 file:py-1.5 file:text-sm file:font-medium"
             />
+            {ex?.foto_url && (
+              <p className="mt-1 text-xs text-ink/50">
+                Já existe uma foto salva. Ela é mantida, a menos que você escolha outra.
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -571,7 +593,7 @@ export function NovaAvaliacaoClient({
 
       <div className="flex justify-end">
         <button onClick={salvar} disabled={salvando} className="btn-primary">
-          {salvando ? "Salvando..." : "Salvar avaliação"}
+          {salvando ? "Salvando..." : ex ? "Salvar alterações" : "Salvar avaliação"}
         </button>
       </div>
     </div>

@@ -237,6 +237,10 @@ export const HTML_MANUAL = `
             <div class="label">Rastreabilidade</div>
             <p>Toda a fórmula fica visível na tela — valor-base × índice da cidade, fator de depreciação — para conferência antes de baixar o PDF.</p>
           </div>
+          <div class="note">
+            <div class="label">Editar</div>
+            <p>O botão <strong>Editar</strong> reabre o formulário já preenchido. Ao clicar em <strong>Salvar alterações</strong>, o valor é recalculado com os parâmetros atuais e o laudo passa a refletir as mudanças. A data e a hora da avaliação no laudo continuam sendo as do cadastro original.</p>
+          </div>
         </div>
         <div class="device">
           <div class="device-bar"><span class="traffic"></span><span class="traffic"></span><span class="traffic"></span><span class="url">avaliadordeimoveis.vercel.app/avaliacoes/&lt;id&gt;</span></div>
