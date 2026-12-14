@@ -39,6 +39,7 @@ export interface DadosLaudo {
   endereco: string | null;
   dataAvaliacao: string;
   fotoBase64: string | null;
+  assinaturaBase64?: string | null;
   terreno: {
     area_m2: number;
     categoria: string;
@@ -304,6 +305,16 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
   const xAss = M + larguraCaixa + 12;
   const wAss = LARGURA - M - xAss;
   const yLinha = p.y + 8;
+  if (dados.assinaturaBase64) {
+    try {
+      const props = doc.getImageProperties(dados.assinaturaBase64);
+      const hAss = 11;
+      const wImg = Math.min(wAss, (props.width / props.height) * hAss);
+      doc.addImage(dados.assinaturaBase64, xAss + (wAss - wImg) / 2, yLinha - hAss - 0.3, wImg, hAss);
+    } catch {
+      // formato não suportado — segue sem a assinatura
+    }
+  }
   doc.setDrawColor(TINTA[0], TINTA[1], TINTA[2]);
   doc.setLineWidth(0.25);
   doc.line(xAss, yLinha, xAss + wAss, yLinha);

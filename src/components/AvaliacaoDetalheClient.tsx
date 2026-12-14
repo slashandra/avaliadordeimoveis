@@ -71,6 +71,7 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
     const padrao = padroesConstrutivos.find((p) => p.id === dados.construcao?.padrao_construtivo_id);
     const tipo = tiposConstrucao.find((t) => t.id === dados.construcao?.tipo_construcao_id);
     const fotoBase64 = avaliacao.foto_url ? await fotoParaBase64(avaliacao.foto_url) : null;
+    const assinaturaBase64 = dados.assinatura_url ? await fotoParaBase64(dados.assinatura_url) : null;
 
     const doc = gerarLaudoPdf({
       avaliadorNome: avaliacao.avaliadores?.nome ?? "—",
@@ -81,6 +82,7 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
       endereco: avaliacao.endereco,
       dataAvaliacao: new Date(avaliacao.created_at).toLocaleDateString("pt-BR"),
       fotoBase64,
+      assinaturaBase64,
       terreno: dados.terreno,
       construcao: dados.construcao
         ? {
