@@ -1,5 +1,6 @@
 "use client";
 
+import { caminhoDaFoto } from "@/lib/arquivos";
 import { useState } from "react";
 import { ehEstadoSimples, ROTULO_ESTADO_SIMPLES } from "@/lib/avaliacao/depreciacao-simples";
 import { useRouter } from "next/navigation";
@@ -49,6 +50,11 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
       alert("Não foi possível excluir a avaliação.");
       return;
     }
+
+    // Apaga também a foto e o IPTU, que de outro modo ficariam ocupando espaço.
+    const fotoPath = caminhoDaFoto(avaliacao.foto_url);
+    if (fotoPath) await supabase.storage.from("fotos-imoveis").remove([fotoPath]);
+    if (dados.iptu?.anexo_path) await supabase.storage.from("iptu-anexos").remove([dados.iptu.anexo_path]);
 
     router.push("/avaliacoes");
     router.refresh();

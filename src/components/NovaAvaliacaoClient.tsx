@@ -1,5 +1,6 @@
 "use client";
 
+import { reduzirImagem, caminhoDaFoto, LIMITE_IPTU_MB } from "@/lib/arquivos";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -174,11 +175,12 @@ export function NovaAvaliacaoClient({
 
     let fotoUrl: string | null = ex?.foto_url ?? null;
     if (foto) {
-      const extensao = foto.name.split(".").pop();
+      const fotoReduzida = await reduzirImagem(foto);
+      const extensao = fotoReduzida.name.split(".").pop();
       const caminho = `${user.id}/${crypto.randomUUID()}.${extensao}`;
       const { error: erroUpload } = await supabase.storage
         .from("fotos-imoveis")
-        .upload(caminho, foto);
+        .upload(caminho, fotoReduzida, { contentType: fotoReduzida.type });
 
       if (erroUpload) {
         setSalvando(false);
@@ -193,11 +195,17 @@ export function NovaAvaliacaoClient({
     let anexo: { path: string; nome: string } | undefined =
       exIptu.anexo_path ? { path: exIptu.anexo_path, nome: exIptu.anexo_nome ?? "IPTU" } : undefined;
     if (anexoIptu && tipo === "urbano" && !semIptu) {
-      const extensao = anexoIptu.name.split(".").pop();
+      const iptuReduzido = await reduzirImagem(anexoIptu);
+      if (iptuReduzido.size > LIMITE_IPTU_MB * 1024 * 1024) {
+        setSalvando(false);
+        setErro(`O arquivo do IPTU passa de ${LIMITE_IPTU_MB} MB. Envie um arquivo menor (por exemplo, só a página com os valores venais).`);
+        return;
+      }
+      const extensao = iptuReduzido.name.split(".").pop();
       const caminho = `${user.id}/${crypto.randomUUID()}.${extensao}`;
       const { error: erroAnexo } = await supabase.storage
         .from("iptu-anexos")
-        .upload(caminho, anexoIptu);
+        .upload(caminho, iptuReduzido, { contentType: iptuReduzido.type || undefined });
       if (erroAnexo) {
         setSalvando(false);
         setErro("Não foi possível enviar o arquivo do IPTU. Tente novamente.");
@@ -251,6 +259,19 @@ export function NovaAvaliacaoClient({
     if (error || !data) {
       setErro("Não foi possível salvar a avaliação.");
       return;
+    }
+
+    // Ao editar, apaga os arquivos substituídos para não ocupar espaço à toa.
+    if (ex) {
+      const fotoAntiga = caminhoDaFoto(ex.foto_url);
+      if (fotoAntiga && ex.foto_url !== fotoUrl) {
+        await supabase.storage.from("fotos-imoveis").remove([fotoAntiga]);
+      }
+      const iptuAntigo: string | undefined = exIptu.anexo_path;
+      const iptuNovo = (dados as any)?.iptu?.anexo_path;
+      if (iptuAntigo && iptuAntigo !== iptuNovo) {
+        await supabase.storage.from("iptu-anexos").remove([iptuAntigo]);
+      }
     }
 
     router.push(`/avaliacoes/${data.id}`);
@@ -534,9 +555,21 @@ export function NovaAvaliacaoClient({
                   type="file"
                   accept="application/pdf,image/*"
                   disabled={semIptu}
-                  onChange={(e) => setAnexoIptu(e.target.files?.[0] ?? null)}
+                  onChange={(e) => {
+                    const arq = e.target.files?.[0] ?? null;
+                    if (arq && arq.type === "application/pdf" && arq.size > LIMITE_IPTU_MB * 1024 * 1024) {
+                      alert(`O PDF passa de ${LIMITE_IPTU_MB} MB. Envie um arquivo menor (por exemplo, só a página com os valores venais).`);
+                      e.target.value = "";
+                      setAnexoIptu(null);
+                      return;
+                    }
+                    setAnexoIptu(arq);
+                  }}
                   className="input"
                 />
+                <p className="mt-1 text-xs text-ink/50">
+                  Até {LIMITE_IPTU_MB} MB. Fotos são reduzidas automaticamente.
+                </p>
               </div>
             </div>
           </div>
