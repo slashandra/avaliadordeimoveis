@@ -33,6 +33,15 @@ async function fotoParaBase64(url: string): Promise<string | null> {
   }
 }
 
+// Nome do PDF: avaliação_nomedarua e número_cidade.pdf
+function nomeArquivoLaudo(endereco?: string | null, cidade?: string | null, id?: string): string {
+  const limpar = (s?: string | null) =>
+    (s ?? "").replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
+  const partes = ["avaliação", limpar(endereco), limpar(cidade)].filter(Boolean);
+  if (partes.length === 1) partes.push((id ?? "").slice(0, 8));
+  return `${partes.join("_")}.pdf`;
+}
+
 export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposConstrucao }: Props) {
   const router = useRouter();
   const [excluindo, setExcluindo] = useState(false);
@@ -118,7 +127,7 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
       resultado,
     });
 
-    doc.save(`laudo-avaliacao-${avaliacao.id.slice(0, 8)}.pdf`);
+    doc.save(nomeArquivoLaudo(avaliacao.endereco, avaliacao.cidades?.nome, avaliacao.id));
   }
 
   return (
