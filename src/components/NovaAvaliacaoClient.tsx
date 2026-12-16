@@ -53,6 +53,8 @@ interface Props {
   fatoresRossHeidecke: FatorRossHeidecke[];
   /** Avaliação já salva: o formulário abre preenchido e "Salvar" atualiza em vez de criar. */
   avaliacaoExistente?: any;
+  /** Usa a avaliação existente só como modelo: "Salvar" cria uma avaliação nova. */
+  duplicando?: boolean;
 }
 
 export function NovaAvaliacaoClient({
@@ -62,6 +64,7 @@ export function NovaAvaliacaoClient({
   tiposConstrucao,
   fatoresRossHeidecke,
   avaliacaoExistente,
+  duplicando = false,
 }: Props) {
   const router = useRouter();
   const ex = avaliacaoExistente;
@@ -241,7 +244,7 @@ export function NovaAvaliacaoClient({
         resultado: resultado ?? {},
     };
 
-    const { data, error } = ex
+    const { data, error } = ex && !duplicando
       ? await supabase
           .from("avaliacoes")
           .update({ ...campos, updated_at: new Date().toISOString() })
@@ -262,7 +265,7 @@ export function NovaAvaliacaoClient({
     }
 
     // Ao editar, apaga os arquivos substituídos para não ocupar espaço à toa.
-    if (ex) {
+    if (ex && !duplicando) {
       const fotoAntiga = caminhoDaFoto(ex.foto_url);
       if (fotoAntiga && ex.foto_url !== fotoUrl) {
         await supabase.storage.from("fotos-imoveis").remove([fotoAntiga]);
@@ -626,7 +629,7 @@ export function NovaAvaliacaoClient({
 
       <div className="flex justify-end">
         <button onClick={salvar} disabled={salvando} className="btn-primary">
-          {salvando ? "Salvando..." : ex ? "Salvar alterações" : "Salvar avaliação"}
+          {salvando ? "Salvando..." : ex && !duplicando ? "Salvar alterações" : "Salvar avaliação"}
         </button>
       </div>
     </div>

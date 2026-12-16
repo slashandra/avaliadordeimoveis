@@ -159,6 +159,11 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
               Editar
             </a>
           )}
+          {avaliacao.tipo === "urbano" && (
+            <a href={`/avaliacoes/${avaliacao.id}/duplicar`} className="btn-secondary">
+              Duplicar
+            </a>
+          )}
           <button
             onClick={excluirAvaliacao}
             disabled={excluindo}
