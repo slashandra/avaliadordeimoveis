@@ -9,6 +9,7 @@ import type {
   ResultadoAvaliacaoUrbana,
   TipoConstrucao,
 } from "./tipos";
+import { ehEscarpas } from "./tipos";
 import { FATOR_ESTADO_SIMPLES, ehEstadoSimples } from "./depreciacao-simples";
 
 /**
@@ -80,7 +81,8 @@ export function calcularAvaliacaoUrbana({
     dados.terreno.categoria,
     dados.terreno.padrao
   );
-  const valorTerreno = dados.terreno.area_m2 * valorM2TerrenoBase * cidade.indice;
+  const indice = ehEscarpas(dados.terreno.categoria) ? 1 : cidade.indice;
+  const valorTerreno = dados.terreno.area_m2 * valorM2TerrenoBase * indice;
 
   const iptuTerreno = dados.iptu?.valor_venal_terreno ?? null;
   const iptuConstrucao = dados.iptu?.valor_venal_construcao ?? null;
@@ -96,7 +98,7 @@ export function calcularAvaliacaoUrbana({
       origem_construcao: "avaliacao",
       valor_terreno: arred2(valorTerreno),
       valor_m2_terreno_base: valorM2TerrenoBase,
-      indice_cidade: cidade.indice,
+      indice_cidade: indice,
       valor_construcao_bruto: 0,
       idade_pct_calculada: 0,
       idade_pct_arredondada: 0,
@@ -152,7 +154,7 @@ export function calcularAvaliacaoUrbana({
     origem_construcao: construcaoAdotada.origem,
     valor_terreno: arred2(valorTerreno),
     valor_m2_terreno_base: valorM2TerrenoBase,
-    indice_cidade: cidade.indice,
+    indice_cidade: indice,
     valor_construcao_bruto: arred2(valorConstrucaoBruto),
     idade_pct_calculada: arred2(idadePctCalculada),
     idade_pct_arredondada: idadePctArredondada,

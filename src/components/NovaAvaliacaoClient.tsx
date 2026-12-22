@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { calcularAvaliacaoUrbana } from "@/lib/avaliacao/calculo";
-import { ehCondominio } from "@/lib/avaliacao/tipos";
+import { ehCondominio, ehEscarpas } from "@/lib/avaliacao/tipos";
 import type {
   CategoriaTerreno,
   Cidade,
@@ -34,6 +34,11 @@ const CATEGORIAS: { valor: CategoriaTerreno; label: string }[] = [
 const PADROES_CONDOMINIO: { valor: CategoriaTerreno; label: string }[] = [
   { valor: "condominio_alto", label: "Alto" },
   { valor: "condominio_medio", label: "Médio" },
+];
+
+const PADROES_ESCARPAS: { valor: CategoriaTerreno; label: string }[] = [
+  { valor: "escarpas_maximo", label: "Escarpas do Lago — Máximo" },
+  { valor: "escarpas_medio", label: "Escarpas do Lago — Médio" },
 ];
 
 const PADROES_TERRENO: { valor: PadraoTerreno; label: string }[] = [
@@ -98,6 +103,7 @@ export function NovaAvaliacaoClient({
   const [erro, setErro] = useState<string | null>(null);
 
   const cidade = cidades.find((c) => c.id === cidadeId);
+  const emCapitolio = cidade?.nome === "Capitólio";
 
   function montarIptu(anexo?: { path: string; nome: string }) {
     if (semIptu) return { sem_iptu: true };
@@ -350,7 +356,11 @@ export function NovaAvaliacaoClient({
           </div>
           <div>
             <label className="label">Município</label>
-            <select value={cidadeId} onChange={(e) => setCidadeId(e.target.value)} className="input">
+            <select value={cidadeId} onChange={(e) => {
+                setCidadeId(e.target.value);
+                const nome = cidades.find((c) => c.id === e.target.value)?.nome;
+                if (nome !== "Capitólio" && ehEscarpas(categoria)) setCategoria("condominio_alto");
+              }} className="input">
               {cidades.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome}
@@ -402,7 +412,7 @@ export function NovaAvaliacaoClient({
                   onChange={(e) => {
                     const v = e.target.value;
                     if (v === "condominio") {
-                      setCategoria("condominio_alto");
+                      setCategoria(emCapitolio ? "escarpas_maximo" : "condominio_alto");
                       setPadraoTerreno("media");
                     } else {
                       setCategoria(v as CategoriaTerreno);
@@ -426,7 +436,10 @@ export function NovaAvaliacaoClient({
                     onChange={(e) => setCategoria(e.target.value as CategoriaTerreno)}
                     className="input"
                   >
-                    {PADROES_CONDOMINIO.map((p) => (
+                    {(emCapitolio
+                      ? [...PADROES_ESCARPAS, ...PADROES_CONDOMINIO.map((p) => ({ ...p, label: `Outro condomínio — ${p.label}` }))]
+                      : PADROES_CONDOMINIO
+                    ).map((p) => (
                       <option key={p.valor} value={p.valor}>
                         {p.label}
                       </option>

@@ -395,6 +395,8 @@ function rotuloTerreno(s: string) {
     periferica: "Periférica",
     condominio_alto: "Condomínio — alto",
     condominio_medio: "Condomínio — médio",
+    escarpas_maximo: "Escarpas do Lago — máximo",
+    escarpas_medio: "Escarpas do Lago — médio",
     maxima: "Máxima",
     media: "Média",
     minima: "Mínima",

@@ -25,6 +25,12 @@ import {
   type ReferenciaTerreno,
 } from "@/lib/avaliacao/referencias-terrenos";
 
+import {
+  DATA_LEVANTAMENTO_ESCARPAS,
+  REFERENCIAS_ESCARPAS_MAXIMO,
+  REFERENCIAS_ESCARPAS_MEDIO,
+} from "@/lib/avaliacao/referencias-escarpas";
+
 const ABAS = ["Cidades", "Terreno", "CUB (construção)", "Vida útil", "Ross-Heidecke"] as const;
 type Aba = (typeof ABAS)[number];
 
@@ -46,7 +52,7 @@ const FONTES: Record<Aba, string> = {
   Cidades:
     "Índices aplicados sobre os valores-base de Passos/MG, calculados a partir de PIB municipal 2023, população estimada 2026, empregos formais 2025 (RAIS/MTE) e salário médio 2024 (IBGE). Índice = 0,5 + 0,5 × raiz da nota composta em relação a Passos, arredondado de 0,05 em 0,05. Detalhes no Manual do Avaliador.",
   Terreno:
-    "Valores-base do m² de terreno para Passos/MG: pesquisa de mercado de dezembro/2026 em classificados e imobiliárias (36 anúncios de terrenos fora de condomínio). Em cada área (central, perimetral, periférica): máxima = maior R$/m² encontrado, média = média simples do R$/m², mínima = menor R$/m². Lista com links logo abaixo da tabela. Condomínio padrão alto e médio: média simples do R$/m² de anúncios levantados em 14/12/2026 (lista com links logo abaixo da tabela).",
+    "Valores-base do m² de terreno para Passos/MG: pesquisa de mercado de dezembro/2026 em classificados e imobiliárias (36 anúncios de terrenos fora de condomínio). Em cada área (central, perimetral, periférica): máxima = maior R$/m² encontrado, média = média simples do R$/m², mínima = menor R$/m². Lista com links logo abaixo da tabela. Condomínio padrão alto e médio: média simples do R$/m² de anúncios levantados em 14/12/2026 (lista com links logo abaixo da tabela). Escarpas do Lago (Capitólio): anúncios de 22/12/2026, sem índice do município.",
   "CUB (construção)":
     "Custo Unitário Básico (CUB/m²) por padrão construtivo, extraído do SINDUSCON-MG de novembro de 2026 (mão de obra com encargos sociais onerados), calculado conforme a ABNT NBR 12.721:2006. Cada padrão usa a média simples dos projetos-padrão da tabela (ex.: Residencial Normal = R-1, PP-4, R-8 e R-16).",
   "Vida útil":
@@ -58,6 +64,8 @@ const FONTES: Record<Aba, string> = {
 const DESCRICAO_CONDOMINIO: Record<string, string> = {
   condominio_alto: "Vale Verde e Condomínio das Nações",
   condominio_medio: "Monte Belo e Vale Verde II",
+  escarpas_maximo: "Capitólio, frente ou vista para o lago",
+  escarpas_medio: "Capitólio, demais lotes",
 };
 
 const FONTE_ROSS_HEIDECKE_URL =
@@ -157,7 +165,7 @@ export function ParametrosClient({
               <tr>
                 <th className="px-4 py-3">Categoria</th>
                 <th className="px-4 py-3">Padrão</th>
-                <th className="px-4 py-3">Valor do m² (Passos/MG)</th>
+                <th className="px-4 py-3">Valor do m² (base Passos/MG; Escarpas em Capitólio)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/8">
@@ -202,6 +210,16 @@ export function ParametrosClient({
               Levantamento de {DATA_LEVANTAMENTO_CONDOMINIOS}. São preços pedidos (oferta), não de venda fechada. Cada
               anúncio foi aberto e conferido; anúncios idênticos do mesmo lote em mais de uma imobiliária entram uma vez.
               Confirme sempre preço e disponibilidade na imobiliária.
+            </p>
+            <h3 className="pt-4 text-sm font-semibold uppercase tracking-wide text-ink/60">
+              Escarpas do Lago — Capitólio ({DATA_LEVANTAMENTO_ESCARPAS})
+            </h3>
+            <TabelaReferencias titulo="Máximo — R$ 1.000/m² ou mais (frente ou vista para o lago, marina)" refs={REFERENCIAS_ESCARPAS_MAXIMO} rotulo="Rua / lote" />
+            <TabelaReferencias titulo="Médio — abaixo de R$ 1.000/m²" refs={REFERENCIAS_ESCARPAS_MEDIO} rotulo="Rua / lote" />
+            <p className="text-xs text-ink/50">
+              Preços pedidos (oferta), não de venda fechada. Valor adotado = média simples do R$/m². Fora da conta:
+              anúncios vendidos, repetidos, sem rua ou descrição, de outro condomínio, com área divergente e abaixo de
+              R$ 300/m². Não se aplica o índice do município.
             </p>
           </div>
         </div>

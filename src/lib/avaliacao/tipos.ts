@@ -3,10 +3,16 @@ export type CategoriaTerreno =
   | "perimetral"
   | "periferica"
   | "condominio_alto"
-  | "condominio_medio";
+  | "condominio_medio"
+  | "escarpas_maximo"
+  | "escarpas_medio";
 
 /** Condomínio fechado: um valor único de m² por categoria (padrão "media"). */
-export const ehCondominio = (c: CategoriaTerreno) => c === "condominio_alto" || c === "condominio_medio";
+export const ehCondominio = (c: CategoriaTerreno) =>
+  c === "condominio_alto" || c === "condominio_medio" || ehEscarpas(c);
+
+/** Escarpas do Lago: valores pesquisados em Capitólio, sem índice do município. */
+export const ehEscarpas = (c: CategoriaTerreno) => c === "escarpas_maximo" || c === "escarpas_medio";
 
 export const ROTULO_CATEGORIA_TERRENO: Record<CategoriaTerreno, string> = {
   central: "Área central",
@@ -14,6 +20,8 @@ export const ROTULO_CATEGORIA_TERRENO: Record<CategoriaTerreno, string> = {
   periferica: "Área periférica",
   condominio_alto: "Condomínio — alto",
   condominio_medio: "Condomínio — médio",
+  escarpas_maximo: "Condomínio Escarpas do Lago — máximo",
+  escarpas_medio: "Condomínio Escarpas do Lago — médio",
 };
 export type PadraoTerreno = "maxima" | "media" | "minima";
 /** Estados da depreciação simplificada (sem idade). */
