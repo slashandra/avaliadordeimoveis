@@ -1,8 +1,8 @@
 /**
  * Anúncios de lotes em Escarpas do Lago (Capitólio/MG), levantados em 22/12/2026. R$/m² = preço pedido ÷ área.
  * Máximo: R$ 1.000/m² ou mais (frente/vista para o lago ou marina). Médio: abaixo de R$ 1.000/m².
- * Ficaram de fora: anúncios vendidos, repetidos, sem rua ou descrição, de outro condomínio, com área
- * divergente entre título e texto e abaixo de R$ 300/m².
+ * Ficaram de fora: anúncios vendidos, repetidos (mesma área do mesmo lote: vale o anúncio do Viva Real), sem
+ * atualização há mais de 1 ano, de outro condomínio, com área divergente e áreas acima de 3.000 m² (gleba).
  */
 import type { ReferenciaTerreno } from "./referencias-terrenos";
 
@@ -38,4 +38,25 @@ export const REFERENCIAS_ESCARPAS_MEDIO: ReferenciaCondominio[] = [
   { condominio: "Av. A, 315", imobiliaria: "Chaves na Mão", area_m2: 900, valor: 540000, url: "https://www.chavesnamao.com.br/imovel/terreno-a-venda-mg-capitolio-escarpas-do-lago-900m2-RS540000/id-45372638/", obs: "Anúncio atualizado em 06/08/2026" },
   { condominio: "Lote com área de preservação e acesso ao lago", imobiliaria: "Jorge Paiva Imóveis", area_m2: 1775, valor: 1100000, url: "https://www.jorgepaivaimoveis.com.br/imovel/7160" },
   { condominio: "Lote em aclive", imobiliaria: "Casa Ville", area_m2: 480, valor: 450000, url: "https://www.casavilleimob.com.br/imovel/terreno-lote-a-venda-480m2-escarpas-do-lago-capitolio-mg-id-49" },
+  { condominio: "Terreno", imobiliaria: "Chaves na Mão — My Broker", area_m2: 429, valor: 210000, url: "https://www.chavesnamao.com.br/imovel/terreno-a-venda-mg-capitolio-escarpas-do-lago-429m2-RS210000/id-49246406/" },
+  { condominio: "Esquina, vista para o lago", imobiliaria: "Chaves na Mão — particular", area_m2: 985, valor: 450000, url: "https://www.chavesnamao.com.br/imovel/terreno-a-venda-mg-capitolio-escarpas-do-lago-985m2-RS450000/id-42604232/" },
+  { condominio: "Perto do Mirante, vista para a represa", imobiliaria: "Chaves na Mão — Martinelli", area_m2: 950, valor: 600000, url: "https://www.chavesnamao.com.br/imovel/terreno-a-venda-mg-capitolio-escarpas-do-lago-950m2-RS600000/id-24141975/" },
+  { condominio: "Próximo à Av. Caravelas", imobiliaria: "Chaves na Mão", area_m2: 951, valor: 450000, url: "https://www.chavesnamao.com.br/imovel/terreno-a-venda-mg-capitolio-escarpas-do-lago-951m2-RS450000/id-43090896/" },
+  { condominio: "Lote (cód. 558751)", imobiliaria: "Netimóveis", area_m2: 900, valor: 297000, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558751" },
+  { condominio: "Lote (cód. 558757)", imobiliaria: "Netimóveis", area_m2: 938, valor: 440860, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558757" },
+  { condominio: "Lote (cód. 558760)", imobiliaria: "Netimóveis", area_m2: 925, valor: 434750, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558760" },
+  { condominio: "Lote (cód. 558762)", imobiliaria: "Netimóveis", area_m2: 671, valor: 335625, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558762" },
+  { condominio: "Lote (cód. 558763)", imobiliaria: "Netimóveis", area_m2: 674, valor: 222506, url: "https://www.netimoveis.com/imovel/venda-lote-area-terreno-minas-gerais-capitolio-escarpas-do-lago/558763" },
+  { condominio: "Lote (cód. 558767)", imobiliaria: "Netimóveis", area_m2: 946, valor: 293341, url: "https://www.netimoveis.com/imovel/venda-lote-area-terreno-minas-gerais-capitolio-escarpas-do-lago/558767" },
+  { condominio: "Lote (cód. 558541)", imobiliaria: "Netimóveis", area_m2: 700, valor: 420000, url: "https://www.netimoveis.com/imovel/venda-lote-area-terreno-minas-gerais-capitolio-escarpas-do-lago/558541" },
+  { condominio: "Lote (cód. 558540)", imobiliaria: "Netimóveis", area_m2: 585, valor: 292900, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558540" },
+  { condominio: "Lote (cód. 558563)", imobiliaria: "Netimóveis", area_m2: 1000, valor: 350000, url: "https://www.netimoveis.com/imovel/venda-lote-area-terreno-minas-gerais-capitolio-escarpas-do-lago/558563" },
+  { condominio: "Lote (cód. 558565)", imobiliaria: "Netimóveis", area_m2: 1050, valor: 399285, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558565" },
+  { condominio: "Lote (cód. 558570)", imobiliaria: "Netimóveis", area_m2: 882, valor: 247055, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558570" },
+  { condominio: "Lote (cód. 558837)", imobiliaria: "Netimóveis", area_m2: 1020, valor: 612000, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558837" },
+  { condominio: "Lote (cód. 558742)", imobiliaria: "Netimóveis", area_m2: 603, valor: 199000, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558742" },
+  { condominio: "Lote (cód. 558749)", imobiliaria: "Netimóveis", area_m2: 900, valor: 396000, url: "https://www.netimoveis.com/imovel/venda-lote-area-terreno-minas-gerais-capitolio-escarpas-do-lago/558749" },
+  { condominio: "Lote (cód. 558573)", imobiliaria: "Netimóveis", area_m2: 848, valor: 381713, url: "https://www.netimoveis.com/imovel/venda-lote-area-terreno-minas-gerais-capitolio-escarpas-do-lago/558573" },
+  { condominio: "Lote (cód. 558580)", imobiliaria: "Netimóveis", area_m2: 908, valor: 395000, url: "https://www.netimoveis.com/imovel/venda-lote-area-terreno-minas-gerais-capitolio-escarpas-do-lago/558580" },
+  { condominio: "Lote (cód. 558587)", imobiliaria: "Netimóveis", area_m2: 890, valor: 396273, url: "https://www.netimoveis.com/imovel/venda-lote-em-condominio-minas-gerais-capitolio-escarpas-do-lago/558587" },
 ];

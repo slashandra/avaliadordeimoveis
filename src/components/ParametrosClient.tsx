@@ -218,8 +218,7 @@ export function ParametrosClient({
             <TabelaReferencias titulo="Médio — abaixo de R$ 1.000/m²" refs={REFERENCIAS_ESCARPAS_MEDIO} rotulo="Rua / lote" />
             <p className="text-xs text-ink/50">
               Preços pedidos (oferta), não de venda fechada. Valor adotado = média simples do R$/m². Fora da conta:
-              anúncios vendidos, repetidos, sem rua ou descrição, de outro condomínio, com área divergente e abaixo de
-              R$ 300/m². Não se aplica o índice do município.
+              anúncios vendidos, repetidos, sem atualização há mais de 1 ano, de outro condomínio, com área divergente e acima de 3.000 m². Não se aplica o índice do município.
             </p>
           </div>
         </div>
