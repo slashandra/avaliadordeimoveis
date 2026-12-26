@@ -45,6 +45,18 @@ Parâmetros de referência (`/parametros`) ficam **visíveis mas travados** —
 não editáveis pelo avaliador via app, de propósito, pra manter padrão de
 análise igual pra todos.
 
+## Regras de 25/12/2026
+
+- **Números:** todo campo numérico usa `CampoNumero` (lê "1.500,50" no padrão brasileiro). Nunca voltar
+  a `type="number"`: "150.000" virava 150.
+- **Contas novas nascem bloqueadas** (`avaliadores.aprovado`). O responsável (`admin`) libera em `/avaliadores`.
+  O bloqueio de verdade está nas regras do banco (migration `0012`).
+- **Fotos privadas** (migration `0013`): `foto_url` guarda o endereço antigo só como identificador; para
+  exibir, gerar link temporário (`createSignedUrl`).
+- **Fonte do CUB** fica gravada em cada avaliação (`resultado.referencia_cub`). Ao atualizar a tabela no
+  banco, atualizar junto `src/lib/avaliacao/cub.ts`.
+- **Avaliação antiga (letra A–I):** ao editar, o avaliador precisa escolher o estado do modelo atual.
+
 ## Armadilhas já enfrentadas (não repetir)
 
 - Nunca decodificar/transcrever a chave JWT ou o project ref manualmente à

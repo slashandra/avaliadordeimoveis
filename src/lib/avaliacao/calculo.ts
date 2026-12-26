@@ -10,6 +10,7 @@ import type {
   TipoConstrucao,
 } from "./tipos";
 import { ehEscarpas } from "./tipos";
+import { descricaoFonteCub } from "./cub";
 import { FATOR_ESTADO_SIMPLES, ehEstadoSimples } from "./depreciacao-simples";
 
 /**
@@ -156,6 +157,7 @@ export function calcularAvaliacaoUrbana({
     valor_m2_terreno_base: valorM2TerrenoBase,
     indice_cidade: indice,
     valor_construcao_bruto: arred2(valorConstrucaoBruto),
+    referencia_cub: descricaoFonteCub(padraoConstrutivo.nome),
     idade_pct_calculada: arred2(idadePctCalculada),
     idade_pct_arredondada: idadePctArredondada,
     fator_depreciacao: fatorDepreciacao,

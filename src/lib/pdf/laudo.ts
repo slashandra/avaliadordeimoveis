@@ -7,7 +7,7 @@ import {
   ORDEM_ESTADOS_SIMPLES,
   ROTULO_ESTADO_SIMPLES,
 } from "../avaliacao/depreciacao-simples";
-import { descricaoFonteCub, FONTE_CUB } from "../avaliacao/cub";
+import { referenciaCubSalva } from "../avaliacao/cub";
 import type { ResultadoAvaliacaoUrbana } from "../avaliacao/tipos";
 
 const moeda = (n: number) =>
@@ -39,6 +39,8 @@ export interface DadosLaudo {
   endereco: string | null;
   dataAvaliacao: string;
   dataHoraAvaliacao?: string;
+  /** Preenchida quando a avaliação foi editada depois de criada. */
+  dataHoraRevisao?: string;
   fotoBase64: string | null;
   terreno: {
     area_m2: number;
@@ -176,7 +178,7 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
     doc.text(linhas.slice(0, 2), x, y + 4);
     return Math.min(linhas.length, 2);
   };
-  const l1 = campo("Data da avaliação", dados.dataAvaliacao, M, p.y, wCol);
+  const l1 = campo("Data da avaliação", dados.dataHoraRevisao ? `${dados.dataAvaliacao} (revisada em ${dados.dataHoraRevisao.slice(0, 10)})` : dados.dataAvaliacao, M, p.y, wCol);
   const l2 = campo("Município", dados.cidadeNome, colB, p.y, wCol);
   p.y += 8.6 + (Math.max(l1, l2) - 1) * 3.8;
   const l3 = campo("Proprietário", dados.proprietarioNome ?? "—", M, p.y, wCol);
@@ -230,7 +232,7 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
     p.linha("Área construída", `${dados.construcao.area_m2.toLocaleString("pt-BR")} m²`);
     p.linha("Padrão construtivo", dados.construcao.padraoNome);
     p.linha("Valor de reprodução (bruto)", moeda(dados.resultado.valor_construcao_bruto));
-    p.paragrafo(`Fonte do custo de reprodução: ${descricaoFonteCub(dados.construcao.padraoNome)}`, 7, CINZA);
+    p.paragrafo(`Fonte do custo de reprodução: ${referenciaCubSalva(dados.construcao.padraoNome, dados.construcao.area_m2, dados.resultado)}`, 7, CINZA);
 
     if (ehEstadoSimples(estado)) {
       p.linha("Estado de conservação", ROTULO_ESTADO_SIMPLES[estado]);
@@ -288,7 +290,7 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
   }
 
   // ── Valor total (à esquerda) e assinatura (à direita) ───────
-  p.garantir(34);
+  p.garantir(40);
   p.y += 5;
   const alturaCaixa = 19;
   const larguraCaixa = UTIL * 0.58;
@@ -308,7 +310,7 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6.6);
   p.cor(CINZA);
-  doc.text("ASSINADO DIGITALMENTE POR", xAss, yTopo);
+  doc.text("EMITIDO POR", xAss, yTopo);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.6);
   p.cor(TINTA);
@@ -326,20 +328,27 @@ export function gerarLaudoPdf(dados: DadosLaudo): jsPDF {
   if (dados.dataHoraAvaliacao) {
     yAss += obs.length * 2.9;
     doc.text(`Data e hora da avaliação: ${dados.dataHoraAvaliacao}`, xAss, yAss);
+    if (dados.dataHoraRevisao) {
+      yAss += 2.9;
+      doc.text(`Revisada em: ${dados.dataHoraRevisao}`, xAss, yAss);
+    }
   }
   doc.setDrawColor(VERDE[0], VERDE[1], VERDE[2]);
   doc.setLineWidth(0.6);
-  doc.line(xAss - 3, p.y, xAss - 3, p.y + alturaCaixa);
+  doc.line(xAss - 3, p.y, xAss - 3, Math.max(p.y + alturaCaixa, yAss + 1));
 
-  p.y += alturaCaixa + 5;
+  // nome longo ou data de revisão podem passar da altura da caixa
+  p.y = Math.max(p.y + alturaCaixa, yAss + 1) + 5;
 
   p.paragrafo(
     "Avaliação elaborada pelo Método Evolutivo: valor do terreno obtido por comparação a valores-padrão " +
-      `de mercado da região e valor da construção obtido pelo Custo Unitário Básico (${FONTE_CUB}), depreciado`+
-      " conforme o estado de conservação" +
-      (dados.construcao && ehEstadoSimples(dados.construcao.estado_conservacao)
-        ? ", com fatores derivados da tabela de Ross-Heidecke."
-        : ", pela tabela de Ross-Heidecke.") +
+      "de mercado da região" +
+      (dados.construcao
+        ? " e valor da construção obtido pelo Custo Unitário Básico (CUB/m²) indicado na seção 02, depreciado conforme o estado de conservação" +
+          (ehEstadoSimples(dados.construcao.estado_conservacao)
+            ? ", com fatores derivados da tabela de Ross-Heidecke."
+            : ", pela tabela de Ross-Heidecke.")
+        : "; não há construção avaliada.") +
       (dados.resultado.iptu_valor_terreno != null || dados.resultado.iptu_valor_construcao != null
         ? " Foi apresentado o IPTU do imóvel: para o terreno e para a construção, separadamente, adotou-se o maior valor entre a avaliação e o valor venal constante no IPTU" +
           (dados.iptu?.anexado ? ", cuja cópia está anexada ao processo." : ".")

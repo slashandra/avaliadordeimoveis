@@ -13,6 +13,7 @@ export default function CadastroPage() {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [enviado, setEnviado] = useState(false);
 
   async function criarConta(e: React.FormEvent) {
     e.preventDefault();
@@ -20,7 +21,7 @@ export default function CadastroPage() {
     setCarregando(true);
 
     const supabase = createClient();
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password: senha,
       options: { data: { nome, masp } },
@@ -33,8 +34,31 @@ export default function CadastroPage() {
       return;
     }
 
+    if (!data.session) {
+      setEnviado(true);
+      return;
+    }
+
     router.push("/avaliacoes");
     router.refresh();
+  }
+
+  if (enviado) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6 py-12">
+        <span className="eyebrow mb-2">Avaliador de Imóveis</span>
+        <h1 className="mb-3 text-3xl">Confirme seu e-mail</h1>
+        <p className="mb-3 text-sm text-ink/60">
+          Enviamos um link de confirmação para <strong>{email}</strong>. Veja também o spam.
+        </p>
+        <p className="mb-6 text-sm text-ink/60">
+          Depois de confirmar, o responsável pelo aplicativo libera o seu acesso.
+        </p>
+        <Link href="/login" className="font-medium text-field underline">
+          Ir para o login
+        </Link>
+      </main>
+    );
   }
 
   return (

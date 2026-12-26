@@ -14,6 +14,8 @@ const moeda = (n: number) =>
 
 interface Props {
   avaliacao: any;
+  /** Link temporário da foto (o depósito de fotos é privado). */
+  fotoLink: string | null;
   padroesConstrutivos: PadraoConstrutivo[];
   tiposConstrucao: TipoConstrucao[];
 }
@@ -21,6 +23,7 @@ interface Props {
 async function fotoParaBase64(url: string): Promise<string | null> {
   try {
     const resposta = await fetch(url);
+    if (!resposta.ok) return null;
     const blob = await resposta.blob();
     return await new Promise((resolve) => {
       const leitor = new FileReader();
@@ -33,6 +36,18 @@ async function fotoParaBase64(url: string): Promise<string | null> {
   }
 }
 
+const dataHora = (iso: string) =>
+  new Date(iso)
+    .toLocaleString("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+    .replace(",", " às");
+
 // Nome do PDF: avaliação_nomedarua e número_cidade.pdf
 function nomeArquivoLaudo(endereco?: string | null, cidade?: string | null, id?: string): string {
   const limpar = (s?: string | null) =>
@@ -42,11 +57,13 @@ function nomeArquivoLaudo(endereco?: string | null, cidade?: string | null, id?:
   return `${partes.join("_")}.pdf`;
 }
 
-export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposConstrucao }: Props) {
+export function AvaliacaoDetalheClient({ avaliacao, fotoLink, padroesConstrutivos, tiposConstrucao }: Props) {
   const router = useRouter();
   const [excluindo, setExcluindo] = useState(false);
   const resultado = avaliacao.resultado ?? {};
   const dados = avaliacao.dados ?? {};
+  // updated_at só muda quando a avaliação é editada.
+  const foiRevisada = new Date(avaliacao.updated_at).getTime() > new Date(avaliacao.created_at).getTime();
 
   async function excluirAvaliacao() {
     if (!confirm("Excluir esta avaliação? Essa ação não pode ser desfeita.")) return;
@@ -85,7 +102,11 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
   async function baixarPdf() {
     const padrao = padroesConstrutivos.find((p) => p.id === dados.construcao?.padrao_construtivo_id);
     const tipo = tiposConstrucao.find((t) => t.id === dados.construcao?.tipo_construcao_id);
-    const fotoBase64 = avaliacao.foto_url ? await fotoParaBase64(avaliacao.foto_url) : null;
+    const fotoBase64 = fotoLink ? await fotoParaBase64(fotoLink) : null;
+
+    if (avaliacao.foto_url && !fotoBase64) {
+      if (!confirm("Não foi possível carregar a foto do imóvel. Recarregue a página para tentar de novo, ou clique em OK para baixar o laudo sem a foto.")) return;
+    }
 
     const doc = gerarLaudoPdf({
       avaliadorNome: avaliacao.avaliadores?.nome ?? "—",
@@ -95,16 +116,8 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
       cidadeNome: avaliacao.cidades?.nome ?? "—",
       endereco: avaliacao.endereco,
       dataAvaliacao: new Date(avaliacao.created_at).toLocaleDateString("pt-BR"),
-      dataHoraAvaliacao: new Date(avaliacao.created_at)
-        .toLocaleString("pt-BR", {
-          timeZone: "America/Sao_Paulo",
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        })
-        .replace(",", " às"),
+      dataHoraAvaliacao: dataHora(avaliacao.created_at),
+      dataHoraRevisao: foiRevisada ? dataHora(avaliacao.updated_at) : undefined,
       fotoBase64,
       terreno: dados.terreno,
       construcao: dados.construcao
@@ -147,6 +160,10 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
             {avaliacao.protocolo ? ` · Protocolo ${avaliacao.protocolo}` : ""}
             {avaliacao.endereco ? ` · ${avaliacao.endereco}` : ""}
           </p>
+          <p className="mt-1 text-xs text-ink/50" suppressHydrationWarning>
+            Criada em {dataHora(avaliacao.created_at)}
+            {foiRevisada ? ` · Revisada em ${dataHora(avaliacao.updated_at)}` : ""}
+          </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {avaliacao.tipo === "urbano" && resultado.valor_total ? (
@@ -174,11 +191,11 @@ export function AvaliacaoDetalheClient({ avaliacao, padroesConstrutivos, tiposCo
         </div>
       </div>
 
-      {avaliacao.foto_url && (
+      {fotoLink && (
         <div className="card mb-6 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={avaliacao.foto_url}
+            src={fotoLink}
             alt="Foto do imóvel avaliado"
             className="max-h-80 w-full object-cover"
           />

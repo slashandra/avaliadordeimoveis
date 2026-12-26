@@ -111,7 +111,7 @@ export const HTML_MANUAL = `
         <div class="notes">
           <div class="note">
             <div class="label">Primeiro acesso</div>
-            <p>Clique em "Criar conta" na tela de login. É pedido seu nome completo, o registro profissional (MASP, opcional) e um e-mail/senha — esse nome e MASP aparecem depois no rodapé de todo laudo que você assinar.</p>
+            <p>Clique em "Criar conta" na tela de login. É pedido seu nome completo, o registro profissional (MASP, opcional) e um e-mail/senha — esse nome e MASP aparecem depois em todo laudo que você emitir. Confirme o link enviado ao seu e-mail e aguarde a liberação do responsável pelo aplicativo.</p>
           </div>
           <div class="note">
             <div class="label">Sessão</div>
@@ -225,7 +225,7 @@ export const HTML_MANUAL = `
       <div class="block-head">
         <span class="num">04</span>
         <h2>Detalhe da avaliação e laudo</h2>
-        <p>Mostra a memória de cálculo completa e o botão para gerar o PDF assinado com seu nome e MASP.</p>
+        <p>Mostra a memória de cálculo completa e o botão para gerar o PDF emitido com seu nome e MASP.</p>
       </div>
       <div class="two-col reverse">
         <div class="notes">
@@ -239,7 +239,7 @@ export const HTML_MANUAL = `
           </div>
           <div class="note">
             <div class="label">Editar</div>
-            <p>O botão <strong>Editar</strong> reabre o formulário já preenchido. Ao clicar em <strong>Salvar alterações</strong>, o valor é recalculado com os parâmetros atuais e o laudo passa a refletir as mudanças. A data e a hora da avaliação no laudo continuam sendo as do cadastro original.</p>
+            <p>O botão <strong>Editar</strong> reabre o formulário já preenchido. Ao clicar em <strong>Salvar alterações</strong>, o valor é recalculado com os parâmetros atuais e o laudo passa a refletir as mudanças. A data e a hora do cadastro original continuam no laudo, que passa a mostrar também a data da revisão.</p>
           </div>
         </div>
         <div class="device">

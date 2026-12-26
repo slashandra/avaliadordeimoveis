@@ -102,6 +102,8 @@ export interface ResultadoAvaliacaoUrbana {
   valor_m2_terreno_base: number;
   indice_cidade: number;
   valor_construcao_bruto: number;
+  /** Fonte do CUB usada neste cálculo (as avaliações salvas antes de 25/12/2026 não têm). */
+  referencia_cub?: string;
   idade_pct_calculada: number;
   idade_pct_arredondada: number;
   fator_depreciacao: number;

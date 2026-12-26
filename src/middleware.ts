@@ -41,6 +41,23 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Conta nova espera a liberação do responsável. Quem garante o bloqueio são as regras do banco
+  // (migration 0012); aqui é só para mostrar a tela certa.
+  if (user) {
+    const esperando = request.nextUrl.pathname === "/aguardando";
+    const { data: perfil } = await supabase.from("avaliadores").select("aprovado").eq("id", user.id).maybeSingle();
+    if (perfil?.aprovado === false && !esperando) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/aguardando";
+      return NextResponse.redirect(url);
+    }
+    if (perfil?.aprovado && esperando) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/avaliacoes";
+      return NextResponse.redirect(url);
+    }
+  }
+
   if (user && isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/avaliacoes";

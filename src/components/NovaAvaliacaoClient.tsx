@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { calcularAvaliacaoUrbana } from "@/lib/avaliacao/calculo";
 import { ehCondominio, ehEscarpas } from "@/lib/avaliacao/tipos";
+import { ehEstadoSimples } from "@/lib/avaliacao/depreciacao-simples";
+import { CampoNumero } from "@/components/CampoNumero";
 import type {
   CategoriaTerreno,
   Cidade,
@@ -91,10 +93,15 @@ export function NovaAvaliacaoClient({
   const [categoria, setCategoria] = useState<CategoriaTerreno>(exDados.terreno?.categoria ?? "central");
   const [padraoTerreno, setPadraoTerreno] = useState<PadraoTerreno>(exDados.terreno?.padrao ?? "media");
 
+  const estadoSalvo: string | undefined = exDados.construcao?.estado_conservacao;
+  const estadoAntigo = estadoSalvo && !ehEstadoSimples(estadoSalvo) ? estadoSalvo : null;
   const [temConstrucao, setTemConstrucao] = useState(ex ? Boolean(exDados.construcao) : true);
   const [areaConstrucao, setAreaConstrucao] = useState(num(exDados.construcao?.area_m2));
   const [padraoConstrutivoId, setPadraoConstrutivoId] = useState(exDados.construcao?.padrao_construtivo_id ?? padroesConstrutivos[0]?.id ?? "");
-  const [estadoConservacao, setEstadoConservacao] = useState<EstadoSimples>(exDados.construcao?.estado_conservacao ?? "BOM");
+  const [estadoConservacao, setEstadoConservacao] = useState<EstadoSimples | "">(
+    // Avaliação antiga (letra A–I, com idade): o avaliador precisa escolher o estado no modelo atual.
+    estadoAntigo ? "" : exDados.construcao?.estado_conservacao ?? "BOM"
+  );
 
   const [observacoesRural, setObservacoesRural] = useState("");
   const [areaRural, setAreaRural] = useState("");
@@ -118,12 +125,13 @@ export function NovaAvaliacaoClient({
   }
 
   const resultado = useMemo(() => {
-    if (tipo !== "urbano" || !cidade || !areaTerreno) return null;
+    if (tipo !== "urbano" || !cidade || !(Number(areaTerreno) > 0)) return null;
+    if (temConstrucao && (!(Number(areaConstrucao) > 0) || !estadoConservacao)) return null;
     try {
       return calcularAvaliacaoUrbana({
         dados: {
           terreno: { area_m2: Number(areaTerreno), categoria, padrao: padraoTerreno },
-          construcao: temConstrucao
+          construcao: temConstrucao && estadoConservacao
             ? {
                 area_m2: Number(areaConstrucao || 0),
                 padrao_construtivo_id: padraoConstrutivoId,
@@ -162,6 +170,20 @@ export function NovaAvaliacaoClient({
 
   async function salvar() {
     setErro(null);
+    if (tipo === "urbano") {
+      if (!(Number(areaTerreno) > 0)) {
+        setErro("Informe a área do terreno, maior que zero.");
+        return;
+      }
+      if (temConstrucao && !(Number(areaConstrucao) > 0)) {
+        setErro('Informe a área construída, maior que zero. Se não há construção, desmarque "Imóvel possui benfeitoria".');
+        return;
+      }
+      if (temConstrucao && !estadoConservacao) {
+        setErro("Escolha o estado de conservação da construção.");
+        return;
+      }
+    }
     if (tipo === "urbano" && !semIptu) {
       if (!(Number(iptuTerreno) > 0)) {
         setErro("Informe o valor venal do terreno constante no IPTU.");
@@ -171,6 +193,11 @@ export function NovaAvaliacaoClient({
         setErro("Informe o valor venal da construção constante no IPTU.");
         return;
       }
+    }
+    // Nunca grava avaliação sem valor por cima de uma que já tinha laudo.
+    if (tipo === "urbano" && !resultado) {
+      setErro("Não foi possível calcular o valor. Confira os dados e recarregue a página; nada foi salvo.");
+      return;
     }
     setSalvando(true);
     const supabase = createClient();
@@ -396,14 +423,7 @@ export function NovaAvaliacaoClient({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <label className="label">Área do terreno (m²)</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={areaTerreno}
-                  onChange={(e) => setAreaTerreno(e.target.value)}
-                  className="input"
-                />
+                <CampoNumero valor={areaTerreno} aoMudar={setAreaTerreno} />
               </div>
               <div>
                 <label className="label">Categoria</label>
@@ -479,14 +499,7 @@ export function NovaAvaliacaoClient({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Área construída (m²)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={areaConstrucao}
-                    onChange={(e) => setAreaConstrucao(e.target.value)}
-                    className="input"
-                  />
+                  <CampoNumero valor={areaConstrucao} aoMudar={setAreaConstrucao} />
                 </div>
                 <div>
                   <label className="label">Padrão construtivo</label>
@@ -509,12 +522,19 @@ export function NovaAvaliacaoClient({
                     onChange={(e) => setEstadoConservacao(e.target.value as EstadoSimples)}
                     className="input"
                   >
+                    {!estadoConservacao && <option value="">Escolha o estado…</option>}
                     {ESTADOS.map((e) => (
                       <option key={e.codigo} value={e.codigo}>
                         {e.label}
                       </option>
                     ))}
                   </select>
+                  {estadoAntigo && (
+                    <p className="mt-1 text-xs text-terra">
+                      Avaliação do modelo antigo (idade {exDados.construcao?.idade_anos ?? "—"} anos, letra {estadoAntigo}).
+                      Escolha o estado no modelo atual: o valor será recalculado, sem a idade.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
@@ -542,28 +562,11 @@ export function NovaAvaliacaoClient({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="label">Valor venal do terreno (R$) *</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  required={!semIptu}
-                  disabled={semIptu}
-                  value={iptuTerreno}
-                  onChange={(e) => setIptuTerreno(e.target.value)}
-                  className="input"
-                />
+                <CampoNumero moeda disabled={semIptu} valor={iptuTerreno} aoMudar={setIptuTerreno} />
               </div>
               <div>
                 <label className="label">Valor venal da construção (R$) *</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={iptuConstrucao}
-                  disabled={!temConstrucao || semIptu}
-                  onChange={(e) => setIptuConstrucao(e.target.value)}
-                  className="input disabled:opacity-50"
-                />
+                <CampoNumero moeda disabled={!temConstrucao || semIptu} valor={iptuConstrucao} aoMudar={setIptuConstrucao} />
               </div>
               <div className="sm:col-span-2">
                 <label className="label">Anexar o IPTU (PDF ou imagem, opcional)</label>

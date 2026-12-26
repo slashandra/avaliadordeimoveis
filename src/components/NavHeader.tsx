@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -13,6 +14,23 @@ const LINKS = [
 export function NavHeader() {
   const pathname = usePathname();
   const router = useRouter();
+
+  const [admin, setAdmin] = useState(false);
+  const [pendentes, setPendentes] = useState(0);
+
+  useEffect(() => {
+    const supabase = createClient();
+    // Só o responsável recebe a lista; para os demais o banco devolve vazio.
+    supabase.rpc("listar_avaliadores").then(({ data }) => {
+      const lista = (data ?? []) as { aprovado: boolean }[];
+      setAdmin(lista.length > 0);
+      setPendentes(lista.filter((a) => !a.aprovado).length);
+    });
+  }, []);
+
+  const links = admin
+    ? [...LINKS, { href: "/avaliadores", label: pendentes ? `Avaliadores (${pendentes})` : "Avaliadores" }]
+    : LINKS;
 
   async function sair() {
     const supabase = createClient();
@@ -28,7 +46,7 @@ export function NavHeader() {
           Avaliador de Imóveis
         </Link>
         <nav className="flex items-center gap-1">
-          {LINKS.map((link) => {
+          {links.map((link) => {
             const ativo = pathname.startsWith(link.href);
             return (
               <Link
